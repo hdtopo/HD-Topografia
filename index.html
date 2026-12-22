@@ -1,69 +1,2438 @@
 <!DOCTYPE html>
-<html lang="pt-BR"> 
+<html lang="pt-BR" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8"> 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HD Topografia - Home</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HD Topografia</title>
+  <meta name="description" content="HD Topografia — Agrimensura de alta precisão em Contagem - MG. Levantamento planialtimétrico, georreferenciamento INCRA/SIGEF, batimetria, locação de obras, locação de equipamentos e treinamentos." />
+  <meta name="theme-color" content="#07090D" />
 
-  <header>
-    <nav class="menu-container">
-      <ul class="nav-menu">
-        <li class="nav-item"><a href="index.html" class="nav-link">HD Topografia</a></li>
-        <li class="nav-item"><a href="servicos.html" class="nav-link">Serviços</a></li>
-        <li class="nav-item"><a href="locacao.html" class="nav-link">Locação Estação Total</a></li>
-        <li class="nav-item"><a href="projetos.html" class="nav-link">Projetos</a></li>
-        <li class="nav-item"><a href="videos.html" class="nav-link">Videos</a></li>
-        <li class="nav-item"><a href="contato.html" class="nav-link">Contato</a></li>
-      </ul>
-    </nav>
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            obsidian: '#07090D',
+            obsidianSurface: '#0D1117',
+            obsidianCard: '#121822',
+            brandOrange: '#F56A00',
+            brandOrangeLight: '#FF7D1A',
+            brandAmber: '#FFA040',
+          },
+          boxShadow: {
+            'glow-orange': '0 0 32px -4px rgba(245, 106, 0, 0.42)',
+            'glow-orange-sm': '0 0 18px -2px rgba(245, 106, 0, 0.35)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-obsidian: #07090D;
+      --brand-orange: #F56A00;
+      --brand-orange-light: #FF7D1A;
+    }
+
+    body {
+      background-color: var(--bg-obsidian);
+      color: #E5E7EB;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Grade geodésica sutil no fundo */
+    .bg-geodesic-grid {
+      background-image:
+        linear-gradient(to right, rgba(245, 106, 0, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(245, 106, 0, 0.045) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    /* Painéis Glassmorphism */
+    .glass-panel {
+      background: rgba(13, 17, 23, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-hud {
+      background: rgba(7, 9, 13, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(245, 106, 0, 0.32);
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.72), inset 0 0 24px rgba(245, 106, 0, 0.06);
+    }
+
+    /* Efeito Spotlight Laranja nos Cards */
+    .spotlight-card {
+      position: relative;
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .spotlight-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: radial-gradient(
+        420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(245, 106, 0, 0.55),
+        rgba(255, 125, 26, 0.18) 42%,
+        transparent 75%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+
+    .spotlight-card:hover::before {
+      opacity: 1;
+    }
+
+    .spotlight-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 40px -14px rgba(245, 106, 0, 0.22);
+    }
+
+    /* Revelação suave no scroll */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Link ativo no Scroll-Spy */
+    .nav-link.active {
+      color: #F56A00;
+      position: relative;
+    }
+    .nav-link.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 2px;
+      border-radius: 999px;
+      background-color: #F56A00;
+      box-shadow: 0 0 10px #F56A00;
+    }
+
+    /* Pulso RTK */
+    @keyframes rtkPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.7); opacity: 0.3; }
+    }
+    .rtk-dot {
+      animation: rtkPulse 2s infinite ease-in-out;
+    }
+
+    /* Scrollbar customizada */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #07090D;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1F2937;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #F56A00;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-brandOrange/30 selection:text-brandOrangeLight">
+
+  <!-- =====================================================================
+       1. BARRA DE NAVEGAÇÃO FIXA COM LOGO VETORIAL OFICIAL & SCROLL-SPY
+       ===================================================================== -->
+  <header id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b border-white/10 bg-obsidian/85 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+
+        <!-- Logo Oficial HD Topografia Adaptada para Tema Escuro -->
+        <a href="#hd-topografia" class="flex items-center gap-3 group focus:outline-none" aria-label="HD Topografia - Agrimensura">
+          <div class="relative w-12 h-12 flex items-center justify-center rounded-xl bg-obsidianSurface border border-white/10 group-hover:border-brandOrange/60 transition-all shadow-glow-orange-sm shrink-0">
+            <!-- Emblema Circular Bússola/Globo HD Topografia -->
+            <svg class="w-10 h-10" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Globo terrestre translúcido ao centro -->
+              <circle cx="50" cy="50" r="26" fill="#FFFFFF" fill-opacity="0.08"/>
+              <path d="M36 42C39 39 43 38 45 41C47 44 44 48 41 50C38 52 39 58 42 61C44 63 41 67 38 65C35 62 33 55 34 48C34.5 45 35 43 36 42Z" fill="#9CA3AF" fill-opacity="0.32"/>
+              <path d="M54 36C58 35 63 38 65 43C67 47 63 51 60 52C58 53 61 58 58 62C56 65 52 64 52 60C52 55 55 51 53 47C51 43 51 37 54 36Z" fill="#9CA3AF" fill-opacity="0.32"/>
+
+              <!-- Arco Superior Esquerdo + Ponta Cardeal Oeste (Laranja #F56A00) -->
+              <path d="M47 17A33 33 0 0 0 17 47L8 50L17 53L25 53A25 25 0 0 1 47 25Z" fill="#F56A00"/>
+              <!-- Arco Inferior Direito + Ponta Cardeal Leste (Laranja #F56A00) -->
+              <path d="M53 83A33 33 0 0 0 83 53L92 50L83 47L75 47A25 25 0 0 1 53 75Z" fill="#F56A00"/>
+
+              <!-- Arco Superior Direito + Ponta Cardeal Norte (Branco #FFFFFF) -->
+              <path d="M83 47A33 33 0 0 0 53 17L50 8L47 17L47 25A25 25 0 0 1 75 47Z" fill="#FFFFFF"/>
+              <!-- Arco Inferior Esquerdo + Ponta Cardeal Sul (Branco #FFFFFF) -->
+              <path d="M17 53A33 33 0 0 0 47 83L50 92L53 83L53 75A25 25 0 0 1 25 53Z" fill="#FFFFFF"/>
+
+              <!-- Letras HD Centralizadas -->
+              <text x="50" y="56.5" text-anchor="middle" fill="#FFFFFF" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="20" letter-spacing="-0.5">HD</text>
+            </svg>
+          </div>
+
+          <div class="flex flex-col leading-none">
+            <span class="font-mono text-base sm:text-lg font-extrabold tracking-[0.14em] text-white uppercase">
+              TOPOGRAFIA
+            </span>
+            <span class="font-mono text-[10px] sm:text-[11px] font-bold tracking-[0.28em] text-brandOrange uppercase mt-1">
+              AGRIMENSURA
+            </span>
+          </div>
+        </a>
+
+        <!-- Menu Desktop (6 Links Exatos) -->
+        <nav class="hidden lg:flex items-center gap-6 xl:gap-7 text-sm font-semibold text-slate-300" aria-label="Menu Principal">
+          <a href="#hd-topografia" class="nav-link active hover:text-brandOrange transition-colors py-2">HD Topografia</a>
+          <a href="#servicos" class="nav-link hover:text-brandOrange transition-colors py-2">Serviços</a>
+          <a href="#locacao" class="nav-link hover:text-brandOrange transition-colors py-2">Locação de equipamentos</a>
+          <a href="#projetos" class="nav-link hover:text-brandOrange transition-colors py-2">Projetos</a>
+          <a href="#videos" class="nav-link hover:text-brandOrange transition-colors py-2">Vídeos</a>
+          <a href="#contato" class="nav-link hover:text-brandOrange transition-colors py-2">Contato</a>
+        </nav>
+
+        <!-- Botão CTA Laranja + Menu Mobile -->
+        <div class="flex items-center gap-3">
+          <a href="#contato" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brandOrange hover:bg-brandOrangeLight text-white font-bold text-sm transition-all shadow-glow-orange active:scale-95">
+            <span>Orçamento Rápido</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+            </svg>
+          </a>
+
+          <button id="mobileMenuBtn" type="button" class="lg:hidden p-2.5 rounded-xl bg-obsidianSurface border border-white/10 text-slate-200 hover:text-brandOrange hover:border-brandOrange/40 focus:outline-none" aria-label="Abrir menu de navegação">
+            <svg id="menuIconOpen" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+            <svg id="menuIconClose" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menu Mobile Drawer -->
+    <div id="mobileMenu" class="hidden lg:hidden border-t border-white/10 bg-obsidian/95 backdrop-blur-2xl px-4 pt-3 pb-6 space-y-1.5">
+      <a href="#hd-topografia" class="mobile-nav-link block px-4 py-3 rounded-xl text-base font-semibold text-slate-200 hover:bg-brandOrange/10 hover:text-brandOrange">HD Topografia</a>
+      <a href="#servicos" class="mobile-nav-link block px-4 py-3 rounded-xl text-base font-semibold text-slate-200 hover:bg-brandOrange/10 hover:text-brandOrange">Serviços</a>
+      <a href="#locacao" class="mobile-nav-link block px-4 py-3 rounded-xl text-base font-semibold text-slate-200 hover:bg-brandOrange/10 hover:text-brandOrange">Locação de equipamentos</a>
+      <a href="#projetos" class="mobile-nav-link block px-4 py-3 rounded-xl text-base font-semibold text-slate-200 hover:bg-brandOrange/10 hover:text-brandOrange">Projetos</a>
+      <a href="#videos" class="mobile-nav-link block px-4 py-3 rounded-xl text-base font-semibold text-slate-200 hover:bg-brandOrange/10 hover:text-brandOrange">Vídeos</a>
+      <a href="#contato" class="mobile-nav-link block px-4 py-3 rounded-xl text-base font-semibold text-slate-200 hover:bg-brandOrange/10 hover:text-brandOrange">Contato</a>
+      <div class="pt-3">
+        <a href="#contato" class="mobile-nav-link flex items-center justify-center gap-2 w-full px-5 py-3.5 rounded-xl bg-brandOrange text-white font-bold text-sm shadow-glow-orange">
+          Orçamento Rápido
+        </a>
+      </div>
+    </div>
   </header>
 
-  <main class="container">
-    <center><img src="logo_hdtopografia.jpg"width="300" height="300"></center>
-    <p class="hero-subtitle">Desenvolvendo Estratégias Inovadoras - Conquistando Resultados</p>
-    
-    <div class="content-box">
-      <h2>Bem-vindo à HD Topografia</h2>
-      <p style="margin-top: 15px;">
-        Oferecemos soluções precisas e eficientes em serviços topográficos, agrimensura e locação de equipamentos de alta tecnologia para construção civil, engenharia e infraestrutura.
-      </p>
+  <!-- =====================================================================
+       2. HERO SECTION (#hd-topografia) — CANVAS 3D TOPOGRÁFICO EM 60FPS
+       ===================================================================== -->
+  <section id="hd-topografia" class="relative w-full min-h-screen flex items-center pt-24 pb-16 overflow-hidden select-none">
+
+    <!-- Canvas 3D Interativo (MDT + Curvas de Nível Laranja + Nuvem LiDAR + Batimetria) -->
+    <canvas id="topoCanvas" class="absolute inset-0 w-full h-full block cursor-crosshair"></canvas>
+
+    <!-- Vinheta atmosférica para máxima leitura -->
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-obsidian/95 via-obsidian/65 to-transparent"></div>
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-obsidian to-transparent"></div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
+
+        <!-- Coluna Esquerda: Headline, Descrição Agrimensura, CTAs e Seletor 3D -->
+        <div class="lg:col-span-7 space-y-6 pointer-events-auto">
+
+          <!-- Headline Principal -->
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.08]">
+            Precisão Milimétrica do
+            <span class="bg-gradient-to-r from-brandOrange via-brandOrangeLight to-brandAmber bg-clip-text text-transparent">
+              Relevo ao Projeto
+            </span>
+          </h1>
+
+          <!-- Subtítulo focado estritamente em Agrimensura -->
+          <p class="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
+            Excelência em <strong class="text-white font-semibold">Agrimensura de Alta Precisão</strong>. Realizamos levantamentos planialtimétricos cadastrais, georreferenciamento, batimetria, aerofotogrametria com drone, locação de obras e locação de equipamentos topográficos.
+          </p>
+
+          <!-- Botões CTA -->
+          <div class="flex flex-wrap items-center gap-4 pt-1">
+            <a href="#contato" class="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-xl bg-brandOrange hover:bg-brandOrangeLight text-white font-bold text-sm sm:text-base transition-all shadow-glow-orange active:scale-95">
+              <span>Solicitar Orçamento</span>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+              </svg>
+            </a>
+            <a href="#videos" class="inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl glass-panel text-white font-semibold text-sm sm:text-base border border-white/15 hover:border-brandOrange/60 hover:bg-brandOrange/10 transition-all">
+              <svg class="w-5 h-5 text-brandOrange" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+              <span>Canal HD Topografia</span>
+            </a>
+          </div>
+
+          <!-- Seletor Interativo de Modo 3D -->
+          <div class="pt-3">
+            <div class="flex items-center gap-2 mb-2.5">
+              <span class="font-mono text-[11px] uppercase tracking-wider text-slate-400">Sensoriamento 3D em Tempo Real:</span>
+              <span class="hidden sm:inline font-mono text-[11px] text-brandOrangeLight">(Passe o cursor ou toque no relevo)</span>
+            </div>
+            <div class="inline-flex flex-wrap gap-2 p-1.5 rounded-2xl glass-panel border border-white/10" role="group" aria-label="Modos de visualização topográfica">
+              <button type="button" data-mode="mdt" class="mode-btn active px-3.5 py-2 rounded-xl font-mono text-xs font-bold transition-all bg-brandOrange text-white shadow-glow-orange-sm">
+                Curvas de Nível 3D
+              </button>
+              <button type="button" data-mode="lidar" class="mode-btn px-3.5 py-2 rounded-xl font-mono text-xs font-semibold transition-all text-slate-300 hover:text-white hover:bg-white/5">
+                Nuvem LiDAR
+              </button>
+              <button type="button" data-mode="bathymetry" class="mode-btn px-3.5 py-2 rounded-xl font-mono text-xs font-semibold transition-all text-slate-300 hover:text-white hover:bg-white/5">
+                Batimetria
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna Direita: Painel HUD Geodésico ao Vivo (Âncora IP + Movimento no Terreno) -->
+        <div class="lg:col-span-5 flex lg:justify-end pointer-events-auto">
+          <div class="glass-hud rounded-2xl p-5 sm:p-6 w-full max-w-md space-y-4">
+
+            <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-brandOrange animate-ping shrink-0"></span>
+                <span class="font-mono text-xs font-bold tracking-wider text-white uppercase truncate">Rastreio GNSS</span>
+              </div>
+              <span id="hudZoneBadge" class="font-mono text-[11px] px-2.5 py-0.5 rounded bg-brandOrange/15 text-brandOrangeLight border border-brandOrange/40 font-semibold shrink-0">
+                BASE • FUSO 23S
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 font-mono">
+              <div class="flex items-center justify-between p-3 rounded-xl bg-obsidian/80 border border-white/5">
+                <div>
+                  <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Coordenada Este (E)</span>
+                  <span id="hudEast" class="text-base sm:text-lg font-bold text-white">601.447,00 m</span>
+                </div>
+                <span class="text-xs text-brandOrangeLight font-semibold"></span>
+              </div>
+
+              <div class="flex items-center justify-between p-3 rounded-xl bg-obsidian/80 border border-white/5">
+                <div>
+                  <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Coordenada Norte (N)</span>
+                  <span id="hudNorth" class="text-base sm:text-lg font-bold text-white">7.802.262,00 m</span>
+                </div>
+                <span class="text-xs text-brandOrangeLight font-semibold"></span>
+              </div>
+
+              <!-- Cota Dinâmica (Z) & Declividade -->
+              <div class="flex items-center justify-between p-3.5 rounded-xl bg-gradient-to-r from-brandOrange/20 to-brandAmber/10 border border-brandOrange/40">
+                <div>
+                  <span id="hudZLabel" class="text-[10px] uppercase tracking-wider text-brandOrangeLight block">Cota Ortométrica (Z)</span>
+                  <span id="hudElevation" class="text-xl sm:text-2xl font-extrabold text-white">894,62 m</span>
+                </div>
+                <div class="text-right">
+                  <span class="text-[10px] text-slate-400 block">DECLIVIDADE</span>
+                  <span id="hudSlope" class="text-xs font-bold text-brandOrangeLight">12,4%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1 text-[11px] font-mono text-slate-400">
+              <span id="hudLocation" class="truncate text-slate-300">Contagem - MG</span>
+              <span id="hudModeLabel" class="text-brandOrange font-semibold text-right shrink-0">MODO: CURVAS DE NÍVEL 3D</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
     </div>
-  </main>
+  </section>
 
-  <!-- RODAPÉ DA HD TOPOGRAFIA -->
-<footer class="site-footer">
+  <!-- =====================================================================
+       3. FAIXA DE INDICADORES TÉCNICOS (KPIs ANIMADOS)
+       ===================================================================== -->
+  <section aria-label="Indicadores técnicos da HD Topografia" class="relative z-20 border-y border-white/10 bg-obsidianSurface/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
 
-  <!-- 1. Banner azul com citação e seta centralizada -->
-  <div class="footer-quote-banner">
-    <p>" Topografia, sem dúvida parte fundamental da obra. "</p>
-    <div class="banner-arrow"></div>
-  </div>
+        <div class="p-5 rounded-2xl bg-obsidian/70 border border-white/5 flex items-start gap-4 reveal">
+          <div class="p-3 rounded-xl bg-brandOrange/15 text-brandOrange shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-mono text-2xl font-extrabold text-white">
+              <span class="counter" data-target="8" data-prefix="±" data-suffix=" mm">±8 mm</span>
+            </div>
+            <p class="text-sm font-semibold text-slate-200 mt-0.5">Precisão Subcentimétrica</p>
+            <p class="text-xs text-slate-400 mt-1">GNSS RTK L1/L2/L5 e Estação Total</p>
+          </div>
+        </div>
 
-  <!-- 3. Barra inferior escura com Direitos Autorais e Ícones Sociais -->
-  <div class="footer-bottom-bar">
-    <div class="footer-bottom-content">
-      <p class="copyright">
-        Copyright &copy; 2011 - <span id="current-year"></span> HD Topografia - Todos os direitos reservados
-      </p>
-      
-      <div class="social-icons">
-        <a href="mailto:contato@hdtopografia.com.br" aria-label="E-mail" class="social-icon mail"><img src="e-mail.jpg" width="300"><i class="fas fa-envelope"></i></a>
-        <a href="https://wa.me/5531987828593" target="_blank" aria-label="WhatsApp" class="social-icon whatsapp"><img src="whatsapp.jpg" width="300"><i class="fab fa-whatsapp"></i></a>
-        <a href="https://www.facebook.com/hdtopografia" target="_blank" aria-label="Facebook" class="social-icon facebook"><img src="facebook.jpg" width="300"><i class="fab fa-facebook-f"></i></a>
-        <a href="https://instagram.com/hd_topografia" target="_blank" aria-label="Instagram" class="social-icon instagram"><img src="instagran.jpg" width="300"><i class="fab fa-instagram"></i></a>
+        <div class="p-5 rounded-2xl bg-obsidian/70 border border-white/5 flex items-start gap-4 reveal">
+          <div class="p-3 rounded-xl bg-brandOrange/15 text-brandOrange shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-mono text-2xl font-extrabold text-white">
+              <span class="counter" data-target="2000" data-prefix="SIRGAS ">SIRGAS 2000</span>
+            </div>
+            <p class="text-sm font-semibold text-slate-200 mt-0.5">Homologação Geodésica</p>
+            <p class="text-xs text-slate-400 mt-1">Padrão INCRA / SIGEF e RBMC IBGE</p>
+          </div>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-obsidian/70 border border-white/5 flex items-start gap-4 reveal">
+          <div class="p-3 rounded-xl bg-brandOrange/15 text-brandOrange shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-mono text-2xl font-extrabold text-white">
+              <span class="counter" data-target="350" data-prefix="+">350</span>
+            </div>
+            <p class="text-sm font-semibold text-slate-200 mt-0.5">Levantamentos Entregues</p>
+            <p class="text-xs text-slate-400 mt-1">Obras urbanas, rurais e industriais</p>
+          </div>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-obsidian/70 border border-white/5 flex items-start gap-4 reveal">
+          <div class="p-3 rounded-xl bg-brandOrange/15 text-brandOrange shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-mono text-2xl font-extrabold text-white">
+              <span>CAD • BIM</span>
+            </div>
+            <p class="text-sm font-semibold text-slate-200 mt-0.5">Entregáveis Completos</p>
+            <p class="text-xs text-slate-400 mt-1">DWG, Civil 3D, Topograph, XML e ART</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       4. SEÇÃO SERVIÇOS (#servicos) — 6 ESPECIALIDADES + WORKFLOW 4 ETAPAS
+       ===================================================================== -->
+  <section id="servicos" class="relative py-24 bg-geodesic-grid">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <div class="max-w-3xl mb-16 reveal">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brandOrange/15 border border-brandOrange/30 font-mono text-xs text-brandOrangeLight mb-4">
+          <span>// SOLUÇÕES AGRIMENSURA</span>
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+          Soluções Completas em Topografia
+        </h2>
+        <p class="text-slate-400 mt-4 text-base sm:text-lg leading-relaxed">
+          Atuamos com rigor técnico, com equipamento calibrado para atender construtoras, loteamentos, obras indústrias, proprietários rurais e órgãos públicos.
+        </p>
+      </div>
+
+      <!-- Grid de 6 Cards Técnicos com Spotlight Laranja -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- 1. Levantamento Planialtimétrico Cadastral -->
+        <article class="spotlight-card rounded-2xl glass-panel p-7 flex flex-col justify-between reveal">
+          <div>
+            <div class="flex items-center justify-between mb-6">
+              <div class="w-12 h-12 rounded-xl bg-brandOrange/15 border border-brandOrange/35 flex items-center justify-center text-brandOrange">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 17c3-4 6-6 9-4s6 2 9-3M3 12c3-4 6-6 9-4s6 2 9-3M3 21h18"/>
+                </svg>
+              </div>
+              <span class="font-mono text-xs text-slate-500">01 // PLANIALTIMETRICO</span>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-3">
+              Levantamento Planialtimétrico Cadastral
+            </h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Mapeamento detalhado de terrenos com curvas de nível equidistantes, Modelo Digital de Terreno (MDT), cadastro de redes, edificações e interferências.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-mono text-brandOrangeLight">
+            <span>DWG • Civil 3D • MDT</span>
+            <span>→</span>
+          </div>
+        </article>
+
+        <!-- 2. Georreferenciamento de Imóveis Rurais (INCRA/SIGEF) -->
+        <article class="spotlight-card rounded-2xl glass-panel p-7 flex flex-col justify-between reveal">
+          <div>
+            <div class="flex items-center justify-between mb-6">
+              <div class="w-12 h-12 rounded-xl bg-brandOrange/15 border border-brandOrange/35 flex items-center justify-center text-brandOrange">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                </svg>
+              </div>
+              <span class="font-mono text-xs text-slate-500">02 // INCRA / SIGEF</span>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-3">
+              Georreferenciamento de Imóveis Rurais (INCRA/SIGEF)
+            </h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Certificação de propriedades rurais conforme a Lei 10.267/01, implantação de marcos geodésicos, planilhas ODS, memoriais descritivos e validação direta no sistema SIGEF/INCRA.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-mono text-brandOrangeLight">
+            <span>Certificação • CAR • CCIR</span>
+            <span>→</span>
+          </div>
+        </article>
+
+        <!-- 3. Batimetria & Hidrografia -->
+        <article class="spotlight-card rounded-2xl glass-panel p-7 flex flex-col justify-between reveal">
+          <div>
+            <div class="flex items-center justify-between mb-6">
+              <div class="w-12 h-12 rounded-xl bg-brandOrange/15 border border-brandOrange/35 flex items-center justify-center text-brandOrange">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0M12 3v6m0 0l-2.5-2.5M12 9l2.5-2.5"/>
+                </svg>
+              </div>
+              <span class="font-mono text-xs text-slate-500">03 // HIDROGRAFIA</span>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-3">
+              Batimetria & Hidrografia
+            </h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Levantamento ecobatimétrico integrado com RTK para lagoas, rios, barragens de rejeito e reservatórios, gerando curvas cota-área-volume e cálculo preciso de assoreamento.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-mono text-brandOrangeLight">
+            <span>Ecobatímetro • Volume</span>
+            <span>→</span>
+          </div>
+        </article>
+
+        <!-- 4. Locação de Obras & Terraplenagem -->
+        <article class="spotlight-card rounded-2xl glass-panel p-7 flex flex-col justify-between reveal">
+          <div>
+            <div class="flex items-center justify-between mb-6">
+              <div class="w-12 h-12 rounded-xl bg-brandOrange/15 border border-brandOrange/35 flex items-center justify-center text-brandOrange">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18l4 4m-4-4L8 7m-4 14h16M7 14h10"/>
+                </svg>
+              </div>
+              <span class="font-mono text-xs text-slate-500">04 // IMPLANTAÇÃO</span>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-3">
+              Locação de Obras & Terraplenagem
+            </h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Materialização de eixos, fundações, galpões, vias, redes de drenagem e estaqueamento de platôs com cálculo mensal de medição de corte, aterro e controle geométrico de obra.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-mono text-brandOrangeLight">
+            <span>Off-sets • Cubagem • As-Built • Locações</span>
+            <span>→</span>
+          </div>
+        </article>
+
+        <!-- 5. Aerofotogrametria com Drone & LiDAR -->
+        <article class="spotlight-card rounded-2xl glass-panel p-7 flex flex-col justify-between reveal">
+          <div>
+            <div class="flex items-center justify-between mb-6">
+              <div class="w-12 h-12 rounded-xl bg-brandOrange/15 border border-brandOrange/35 flex items-center justify-center text-brandOrange">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                </svg>
+              </div>
+              <span class="font-mono text-xs text-slate-500">05 // VANT / LIDAR</span>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-3">
+              Aerofotogrametria com Drone & LiDAR
+            </h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Mapeamento aéreo de grandes extensões com apoio de pontos de controle RTK em solo, gerando ortomosaicos georreferenciados de alta resolução, MDS, MDT e nuvem de pontos densa.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-mono text-brandOrangeLight">
+            <span>Ortofotos • Nuvem 3D • MDS/MDT</span>
+            <span>→</span>
+          </div>
+        </article>
+
+        <!-- 6. Loteamentos & Retificação de Área -->
+        <article class="spotlight-card rounded-2xl glass-panel p-7 flex flex-col justify-between reveal">
+          <div>
+            <div class="flex items-center justify-between mb-6">
+              <div class="w-12 h-12 rounded-xl bg-brandOrange/15 border border-brandOrange/35 flex items-center justify-center text-brandOrange">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/>
+                </svg>
+              </div>
+              <span class="font-mono text-xs text-slate-500">06 // PARCELAMENTO</span>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-3">
+              Loteamentos & Retificação de Área
+            </h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Desmembramento, remembramento, usucapião, retificação de matrículas e implantação completa de loteamentos urbanos com piqueteamento de quadras e lotes.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-mono text-brandOrangeLight">
+            <span>Seções • Loteamento • TRT • Desenho</span>
+            <span>→</span>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- Barra Interativa de Fluxo de Trabalho (4 Etapas: Do Campo ao Projeto Executivo) -->
+      <div class="mt-20 glass-panel rounded-3xl p-6 sm:p-10 border border-brandOrange/25 reveal">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-8 border-b border-white/10">
+          <div>
+            <span class="font-mono text-xs text-brandOrange uppercase tracking-widest">// HD TOPOGRAFIA</span>
+            <h3 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Do Campo ao Projeto Executivo</h3>
+          </div>
+          <span class="font-mono text-xs px-3.5 py-1.5 rounded-full bg-brandOrange/15 text-brandOrangeLight border border-brandOrange/30 self-start md:self-auto">
+             NORMA ABNT NBR 13.133
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-8">
+          <div class="p-5 rounded-2xl bg-obsidian/80 border border-white/5 hover:border-brandOrange/40 transition-colors">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-brandOrange text-white font-mono font-extrabold text-sm mb-4 shadow-glow-orange-sm">01</span>
+            <h4 class="font-bold text-white text-base mb-2">Planejamento & Reconhecimento</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Estudo prévio da área, definição da rede de apoio geodésico e escolha da metodologia GNSS RTK ou Estação Total.</p>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-obsidian/80 border border-white/5 hover:border-brandOrange/40 transition-colors">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-brandOrange/20 border border-brandOrange/50 text-brandOrangeLight font-mono font-extrabold text-sm mb-4">02</span>
+            <h4 class="font-bold text-white text-base mb-2">Rastreio & Coleta em Campo</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Levantamento denso de pontos cotados, poligonais fechadas, cadastro de feições e amarração a marcos oficiais IBGE.</p>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-obsidian/80 border border-white/5 hover:border-brandOrange/40 transition-colors">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-brandOrange/20 border border-brandOrange/50 text-brandOrangeLight font-mono font-extrabold text-sm mb-4">03</span>
+            <h4 class="font-bold text-white text-base mb-2">Processamento & Ajustamento</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Pós-processamento em SIRGAS 2000, triangulação TIN, geração de curvas de nível e cálculo de volumes no Civil 3D e Topograph.</p>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-obsidian/80 border border-white/5 hover:border-brandOrange/40 transition-colors">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-brandOrange text-white font-mono font-extrabold text-sm mb-4 shadow-glow-orange-sm">04</span>
+            <h4 class="font-bold text-white text-base mb-2">Desenhos & TRT</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Plantas topográficas em DWG/PDF, memoriais descritivos, arquivos XML SIGEF e Anotação de Responsabilidade Técnica.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       5. SEÇÃO LOCAÇÃO DE EQUIPAMENTOS (#locacao)
+       ===================================================================== -->
+  <section id="locacao" class="relative py-24 bg-obsidianSurface/65 border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-16 gap-6 reveal">
+        <div class="max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brandOrange/15 border border-brandOrange/30 font-mono text-xs text-brandOrangeLight mb-4">
+            <span>// LOCAÇÃO DE EQUIPAMENTOS TOPOGRAFIA</span>
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+            Locação de Equipamentos de Alta Precisão
+          </h2>
+          <p class="text-slate-400 mt-4 text-base sm:text-lg leading-relaxed">
+            Disponibilizamos equipamentos revisados, com certificado de calibração vigente e prontos para entrar em operação na sua obra. Planos diários, semanais ou mensais.
+          </p>
+        </div>
+
+        <div class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-obsidian border border-brandOrange/30 font-mono text-xs text-brandOrangeLight shrink-0">
+          <svg class="w-4 h-4 text-brandOrange" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span>CERTIFICADO DE CALIBRAÇÃO INCLUSO</span>
+        </div>
+      </div>
+
+      <!-- 3 Cards de Locação com Link Direto para WhatsApp (31) 98782-8593 -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+        <!-- Equipamento 1: Kit GNSS RTK Base + Rover Multifrequência -->
+        <div class="spotlight-card rounded-3xl glass-panel p-8 border border-white/10 flex flex-col justify-between reveal">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-6">
+              <span class="font-mono text-[11px] font-bold px-3 py-1 rounded-full bg-brandOrange/15 text-brandOrangeLight border border-brandOrange/35">
+                RTK • GNSS
+              </span>
+              <span class="font-mono text-xs text-slate-400">RTK 1408 CANAIS</span>
+            </div>
+
+            <!-- Ilustração Vetorial do Receptor GNSS RTK -->
+            <div class="w-full h-40 rounded-2xl bg-obsidian/90 border border-white/5 mb-6 flex items-center justify-center relative overflow-hidden">
+              <div class="absolute inset-0 bg-gradient-to-tr from-brandOrange/10 via-transparent to-transparent"></div>
+              <svg class="w-24 h-24" viewBox="0 0 96 96" fill="none">
+                <circle cx="48" cy="30" r="18" stroke="#F56A00" stroke-width="2" stroke-dasharray="4 3"/>
+                <rect x="33" y="24" width="30" height="14" rx="5" fill="#1F2937" stroke="#F56A00" stroke-width="2"/>
+                <rect x="36" y="29" width="24" height="3" rx="1.5" fill="#F56A00"/>
+                <line x1="48" y1="38" x2="48" y2="82" stroke="#E5E7EB" stroke-width="3" stroke-linecap="round"/>
+                <rect x="44" y="54" width="14" height="10" rx="2" fill="#0D1117" stroke="#FF7D1A" stroke-width="1.5"/>
+              </svg>
+            </div>
+
+            <h3 class="text-xl font-bold text-white mb-3">
+              Kit GNSS RTK Base + Rover Multifrequência
+            </h3>
+            <p class="text-sm text-slate-400 leading-relaxed mb-5">
+              Conjunto completo com receptores multi-constelação (GPS, GLONASS, Galileo, BeiDou), coletora de dados Android, rádio externo de longo alcance e bastão.
+            </p>
+
+            <ul class="space-y-2 font-mono text-xs text-slate-300 mb-6">
+              <li class="flex items-center gap-2"><span class="text-brandOrange">✓</span> Precisão horizontal 8mm + 1ppm</li>
+              <li class="flex items-center gap-2"><span class="text-brandOrange">✓</span> NTRIP / Rádio UHF integrado</li>
+              <li class="flex items-center gap-2"><span class="text-brandOrange">✓</span> Tripé, base nivelante e baterias extras</li>
+          <li class="flex items-center gap-2"><span class="text-brandOrange">✓</span> Base + Rover + Coletora </li>  
+          </ul>
+          </div>
+
+          <a href="https://wa.me/5531987828593?text=Ol%C3%A1%20HD%20Topografia!%20Gostaria%20de%20cotar%20a%20loca%C3%A7%C3%A3o%20do%20Kit%20GNSS%20RTK%20Base%20Rover%20Multifrequ%C3%AAncia." target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-5 rounded-xl bg-brandOrange hover:bg-brandOrangeLight text-white font-bold text-sm transition-all shadow-glow-orange-sm flex items-center justify-center gap-2">
+            <span>Cotar Locação no WhatsApp</span>
+            <span>↗</span>
+          </a>
+        </div>
+
+        <!-- Equipamento 2: Estação Total de Alta Precisão 2" -->
+        <div class="spotlight-card rounded-3xl glass-panel p-8 border border-brandOrange/40 flex flex-col justify-between reveal">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-6">
+              <span class="font-mono text-[11px] font-bold px-3 py-1 rounded-full bg-brandOrange text-white">
+                MAIS LOCADO • ESTAÇÃO TOTAL
+              </span>
+              <span class="font-mono text-xs text-slate-400">ALCANCE 800M S/ PRISMA</span>
+            </div>
+
+            <!-- Ilustração Vetorial da Estação Total -->
+            <div class="w-full h-40 rounded-2xl bg-obsidian/90 border border-white/5 mb-6 flex items-center justify-center relative overflow-hidden">
+              <div class="absolute inset-0 bg-gradient-to-tr from-brandOrange/15 via-transparent to-transparent"></div>
+              <svg class="w-24 h-24" viewBox="0 0 96 96" fill="none">
+                <path d="M32 64H64L58 54H38L32 64Z" fill="#1F2937" stroke="#FFFFFF" stroke-width="1.8"/>
+                <rect x="35" y="24" width="26" height="30" rx="4" fill="#F56A00"/>
+                <circle cx="48" cy="39" r="9" fill="#07090D" stroke="#FFFFFF" stroke-width="2"/>
+                <circle cx="48" cy="39" r="4" fill="#FF7D1A"/>
+                <line x1="38" y1="64" x2="26" y2="84" stroke="#9CA3AF" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="48" y1="64" x2="48" y2="85" stroke="#9CA3AF" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="58" y1="64" x2="70" y2="84" stroke="#9CA3AF" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+
+            <h3 class="text-xl font-bold text-white mb-3">
+              Estação Total de Alta Precisão 2"
+            </h3>
+            <p class="text-sm text-slate-400 leading-relaxed mb-5">
+              Estações totais eletrônicas (Leica, CHC, Sanding, Topcon, Geodetic) com precisão angular de 2 segundos, medição sem prisma de até 800 metros, prumo laser, duplo display e transferência rápida via USB/Bluetooth.
+            </p>
+
+            <ul class="space-y-2 font-mono text-xs text-slate-300 mb-6">
+              <li class="flex items-center gap-2"><span class="text-brandOrange">✓</span> Precisão angular 2" (NBR 13.133)</li>
+              <li class="flex items-center gap-2"><span class="text-brandOrange">✓</span> Tripé alumínio, bastão e prisma completo</li>
+              <li class="flex items-center gap-2"><span class="text-brandOrange">✓</span> Laudo de aferição atualizado</li>
+            </ul>
+          </div>
+
+          <a href="https://wa.me/5531987828593?text=Ol%C3%A1%20HD%20Topografia!%20Gostaria%20de%20cotar%20a%20loca%C3%A7%C3%A3o%20da%20Esta%C3%A7%C3%A3o%20Total%20de%20Alta%20Precis%C3%A3o%20(2%22%20sem%20prisma)." target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-5 rounded-xl bg-brandOrange hover:bg-brandOrangeLight text-white font-bold text-sm transition-all shadow-glow-orange-sm flex items-center justify-center gap-2">
+            <span>Cotar Locação no WhatsApp</span>
+            <span>↗</span>
+          </a>
+        </div>
+
+        <!-- Equipamento 3: Nível Digital / Óptico & Acessórios Topográficos -->
+        <div class="spotlight-card rounded-3xl glass-panel p-8 border border-white/10 flex flex-col justify-between reveal">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-6">
+              <span class="font-mono text-[11px] font-bold px-3 py-1 rounded-full bg-brandOrange/15 text-brandOrangeLight border border-brandOrange/35">
+                NIVEL • 32X AUTOMÁTICO
+              </span>
+              <span class="font-mono text-xs text-slate-400">±0,7 MM / KM</span>
+            </div>
+
+            <!-- Ilustração Vetorial do Nível Óptico/Digital -->
+            <div class="w-full h-40 rounded-2xl bg-obsidian/90 border border-white/5 mb-6 flex items-center justify-center relative overflow-hidden">
+              <div class="absolute inset-0 bg-gradient-to-tr from-brandOrange/10 via-transparent to-transparent"></div>
+              <svg class="w-24 h-24" viewBox="0 0 96 96" fill="none">
+                <rect x="28" y="34" width="40" height="18" rx="4" fill="#F56A00"/>
+                <rect x="64" y="37" width="8" height="12" rx="2" fill="#FFFFFF"/>
+                <circle cx="36" cy="43" r="5" fill="#07090D" stroke="#FFFFFF" stroke-width="1.5"/>
+                <rect x="36" y="52" width="24" height="7" rx="2" fill="#1F2937"/>
+                <line x1="48" y1="59" x2="48" y2="84" stroke="#9CA3AF" stroke-width="3"/>
+              </svg>
+            </div>
+
+            <h3 class="text-xl font-bold text-white mb-3">
+              Nível Digital / Óptico & Acessórios Topográficos
+            </h3>
+            <p class="text-sm text-slate-400 leading-relaxed mb-5">
+              Níveis automáticos ópticos (32x) e digitais de alta exatidão para nivelamento geométrico de redes de drenagem, esgoto, pisos industriais e terraplenagem. Acompanha mira estadimétrica ou "régua topográfica" de 5m e tripé.
+            </p>
+
+            <ul class="space-y-2 font-mono text-xs text-slate-300 mb-6">
+              <li class="flex items-center gap-2"><span class="text-brandOrange">✓</span> Compensador magnético de alta estabilidade</li>
+              <li class="flex items-center gap-2"><span class="text-brandOrange">✓</span> Mira de alumínio 5m + nível de cantoneira</li>
+              <li class="flex items-center gap-2"><span class="text-brandOrange">✓</span> Locação avulsa de prismas, bastões, rádios e tripé</li>
+            </ul>
+          </div>
+
+          <a href="https://wa.me/5531987828593?text=Ol%C3%A1%20HD%20Topografia!%20Gostaria%20de%20cotar%20a%20loca%C3%A7%C3%A3o%20de%20N%C3%ADvel%20Digital%20%C3%93ptico%20e%20Acess%C3%B3rios%20Topogr%C3%A1ficos." target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-5 rounded-xl bg-brandOrange hover:bg-brandOrangeLight text-white font-bold text-sm transition-all shadow-glow-orange-sm flex items-center justify-center gap-2">
+            <span>Cotar Locação no WhatsApp</span>
+            <span>↗</span>
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       6. SEÇÃO PROJETOS (#projetos) — PORTFÓLIO FILTRÁVEL + MODAL MEMORIAL
+       ===================================================================== -->
+  <section id="projetos" class="relative py-24 bg-geodesic-grid border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-12 gap-6 reveal">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brandOrange/15 border border-brandOrange/30 font-mono text-xs text-brandOrangeLight mb-4">
+            <span>// Projetos Executivos</span>
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+            Projetos Executivos
+          </h2>
+          <p class="text-slate-400 mt-3 text-base">
+            Explore levantamentos reais realizados pela equipe HD Topografia. Clique em qualquer projeto para inspecionar o memorial técnico completo.
+          </p>
+        </div>
+
+        <!-- Filtros de Categoria -->
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Filtrar projetos">
+          <button type="button" data-project-filter="all" class="project-filter-btn active px-4 py-2 rounded-xl font-mono text-xs font-bold bg-brandOrange text-white shadow-glow-orange-sm transition-all">
+            Todos
+          </button>
+          <button type="button" data-project-filter="Planialtimetria" class="project-filter-btn px-4 py-2 rounded-xl font-mono text-xs font-semibold glass-panel text-slate-300 hover:text-white hover:border-brandOrange/40 transition-all">
+            Planialtimetria
+          </button>
+          <button type="button" data-project-filter="Batimetria" class="project-filter-btn px-4 py-2 rounded-xl font-mono text-xs font-semibold glass-panel text-slate-300 hover:text-white hover:border-brandOrange/40 transition-all">
+            Batimetria
+          </button>
+          <button type="button" data-project-filter="Infraestrutura & Loteamentos" class="project-filter-btn px-4 py-2 rounded-xl font-mono text-xs font-semibold glass-panel text-slate-300 hover:text-white hover:border-brandOrange/40 transition-all">
+            Infraestrutura & Loteamentos
+          </button>
+        </div>
+      </div>
+
+      <!-- Grid Dinâmico de Projetos -->
+      <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Renderizado via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       7. SEÇÃO VÍDEOS (#videos) — CANAL HD TOPOGRAFIA NO YOUTUBE
+       ===================================================================== -->
+  <section id="videos" class="relative py-24 bg-obsidianSurface/80 border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <!-- Cabeçalho da Seção Vídeos -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-12 gap-6 reveal">
+        <div class="max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brandOrange/15 border border-brandOrange/30 font-mono text-xs text-brandOrangeLight mb-4">
+            <svg class="w-3.5 h-3.5 text-brandOrange" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+            </svg>
+            <span>// CANAL OFICIAL HD TOPOGRAFIA NO YOUTUBE</span>
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+            Tutoriais Técnicos & Operações em Campo
+          </h2>
+          <p class="text-slate-400 mt-3 text-base leading-relaxed">
+            Assista aos tutoriais práticos do nosso canal no YouTube sobre Estação Total (Leica, CHC, Sanding), AutoCAD Civil 3D, Topograph, monitoramento de estruturas e manutenção de equipamentos.
+          </p>
+        </div>
+
+        <!-- Filtros por Categoria de Vídeo -->
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Filtrar vídeos do YouTube">
+          <button type="button" data-video-filter="all" class="video-filter-btn active px-4 py-2 rounded-xl font-mono text-xs font-bold bg-brandOrange text-white shadow-glow-orange-sm transition-all">
+            Todos (8)
+          </button>
+          <button type="button" data-video-filter="Estação Total" class="video-filter-btn px-4 py-2 rounded-xl font-mono text-xs font-semibold glass-panel text-slate-300 hover:text-white hover:border-brandOrange/40 transition-all">
+            Estação Total
+          </button>
+          <button type="button" data-video-filter="CAD & Topograph" class="video-filter-btn px-4 py-2 rounded-xl font-mono text-xs font-semibold glass-panel text-slate-300 hover:text-white hover:border-brandOrange/40 transition-all">
+            CAD & Topograph
+          </button>
+          <button type="button" data-video-filter="Monitoramento & Manutenção" class="video-filter-btn px-4 py-2 rounded-xl font-mono text-xs font-semibold glass-panel text-slate-300 hover:text-white hover:border-brandOrange/40 transition-all">
+            Monitoramento & Manutenção
+          </button>
+        </div>
+      </div>
+
+      <!-- Grid dos 8 Vídeos Reais do Canal HD Topografia -->
+      <div id="videosGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Renderizado via JS com Thumbnails Reais do YouTube + Modal Player + Link Direto -->
+      </div>
+
+      <!-- Barra de Destaque para Inscrição no YouTube e Instagram -->
+      <div class="mt-14 glass-panel rounded-3xl p-6 sm:p-8 border border-brandOrange/35 flex flex-col lg:flex-row items-center justify-between gap-6 reveal">
+        <div class="flex items-center gap-4 text-center sm:text-left flex-col sm:flex-row">
+          <div class="w-14 h-14 rounded-2xl bg-brandOrange/20 border border-brandOrange/40 flex items-center justify-center text-brandOrange shrink-0 shadow-glow-orange-sm">
+            <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-xl font-extrabold text-white">Acompanhe Nossos Conteúdos Técnicos</h3>
+            <p class="text-sm text-slate-400 mt-1">
+              Novos vídeos práticos de campo, processamento CAD/Topograph e bastidores das nossas obras no YouTube e Instagram.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 w-full lg:w-auto">
+          <a href="https://www.youtube.com/results?search_query=HD+Topografia" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-brandOrange hover:bg-brandOrangeLight text-white font-bold text-sm transition-all shadow-glow-orange">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+            </svg>
+            <span>Inscreva-se no Canal HD Topografia no YouTube</span>
+          </a>
+
+          <a href="https://www.instagram.com/hd_topografia" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl glass-panel border border-white/15 hover:border-brandOrange/60 text-white font-semibold text-sm transition-all">
+            <svg class="w-5 h-5 text-brandOrange" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+            </svg>
+            <span>@hd_topografia</span>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       8. SEÇÃO CONTATO (#contato) — FORMULÁRIO & CANAIS DIRETOS
+       ===================================================================== -->
+  <section id="contato" class="relative py-24 bg-geodesic-grid border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+
+        <!-- Coluna de Informações Diretas -->
+        <div class="lg:col-span-5 space-y-6 reveal">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brandOrange/15 border border-brandOrange/30 font-mono text-xs text-brandOrangeLight">
+            <span>// ATENDIMENTO TÉCNICO</span>
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+            Solicite um orçamento
+          </h2>
+          <p class="text-slate-400 text-base leading-relaxed">
+            Você pode solicitar um orçamento sem compromiso, envie endereço da area e qual serviço de agrimensura desejado. Retornamos com agilidade.
+          </p>
+
+          <div class="space-y-4 pt-1">
+            <!-- Base Operacional -->
+            <div class="glass-panel rounded-2xl p-4 flex items-center gap-4 border border-white/10">
+              <div class="w-11 h-11 rounded-xl bg-brandOrange/15 text-brandOrange flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+              </div>
+              <div>
+                <span class="text-xs font-mono text-slate-400 block">ESTAMOS LOCALIZADOS EM:</span>
+                <span class="text-sm font-bold text-white">Contagem — Minas Gerais, Brasil</span>
+                <span class="text-xs text-slate-400 block"></span>
+              </div>
+            </div>
+
+            <!-- WhatsApp Direto -->
+            <a href="https://wa.me/5531987828593?text=Ol%C3%A1%20HD%20Topografia!%20Gostaria%20de%20solicitar%20um%20or%C3%A7amento." target="_blank" rel="noopener noreferrer" class="glass-panel rounded-2xl p-4 flex items-center gap-4 border border-white/10 hover:border-brandOrange/50 transition-all group">
+              <div class="w-11 h-11 rounded-xl bg-brandOrange/15 text-brandOrange flex items-center justify-center shrink-0 group-hover:bg-brandOrange group-hover:text-white transition-colors">
+                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                  <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+                </svg>
+              </div>
+              <div>
+                <span class="text-xs font-mono text-slate-400 block">WHATSAPP TÉCNICO</span>
+                <span class="text-sm font-bold text-white group-hover:text-brandOrangeLight transition-colors">(31) 98782-8593</span>
+                <span class="text-xs text-slate-400 block">Clique para iniciar conversa imediata</span>
+              </div>
+            </a>
+
+            <!-- E-mail Oficial -->
+            <a href="mailto:contato@hdtopografia.com.br" class="glass-panel rounded-2xl p-4 flex items-center gap-4 border border-white/10 hover:border-brandOrange/50 transition-all group">
+              <div class="w-11 h-11 rounded-xl bg-brandOrange/15 text-brandOrange flex items-center justify-center shrink-0 group-hover:bg-brandOrange group-hover:text-white transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                </svg>
+              </div>
+              <div>
+                <span class="text-xs font-mono text-slate-400 block">E-MAIL & PORTAL</span>
+                <span class="text-sm font-bold text-brandOrangeLight group-hover:underline">contato@hdtopografia.com.br</span>
+                <span class="text-xs text-slate-400 block">www.hdtopografia.com.br</span>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <!-- Formulário de Orçamento -->
+        <div class="lg:col-span-7 reveal">
+          <div class="glass-panel rounded-3xl p-6 sm:p-10 border border-white/10 shadow-2xl">
+            <form id="quoteForm" action="https://formspree.io/f/mgaobykz" method="POST" class="space-y-5">
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label for="name" class="block font-mono text-xs uppercase tracking-wider text-slate-300 mb-2">
+                    Nome / Empresa *
+                  </label>
+                  <input type="text" id="name" name="name" required placeholder="Ex: João Silva / Construtora"
+                    class="w-full px-4 py-3.5 rounded-xl bg-obsidian/90 border border-white/10 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-brandOrange focus:ring-1 focus:ring-brandOrange transition-all" />
+                </div>
+
+                <div>
+                  <label for="phone" class="block font-mono text-xs uppercase tracking-wider text-slate-300 mb-2">
+                    WhatsApp / Telefone *
+                  </label>
+                  <input type="tel" id="phone" name="phone" required placeholder="(31) 99999-9999"
+                    class="w-full px-4 py-3.5 rounded-xl bg-obsidian/90 border border-white/10 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-brandOrange focus:ring-1 focus:ring-brandOrange transition-all" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label for="email" class="block font-mono text-xs uppercase tracking-wider text-slate-300 mb-2">
+                    E-mail *
+                  </label>
+                  <input type="email" id="email" name="email" required placeholder="voce@empresa.com.br"
+                    class="w-full px-4 py-3.5 rounded-xl bg-obsidian/90 border border-white/10 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-brandOrange focus:ring-1 focus:ring-brandOrange transition-all" />
+                </div>
+
+                <div>
+                  <label for="service" class="block font-mono text-xs uppercase tracking-wider text-slate-300 mb-2">
+                    Serviço ou Locação *
+                  </label>
+                  <select id="service" name="service" required
+                    class="w-full px-4 py-3.5 rounded-xl bg-obsidian/90 border border-white/10 text-white text-sm focus:outline-none focus:border-brandOrange focus:ring-1 focus:ring-brandOrange transition-all">
+                    <option value="" disabled selected>Selecione uma opção...</option>
+                    <option value="Levantamento Planialtimétrico Cadastral">Levantamento Planialtimétrico Cadastral</option>
+                    <option value="Georreferenciamento INCRA/SIGEF">Georreferenciamento INCRA/SIGEF</option>
+                    <option value="Batimetria & Hidrografia">Batimetria & Hidrografia</option>
+                    <option value="Locação de Obras & Terraplenagem">Locação de Obras & Terraplenagem</option>
+                    <option value="Aerofotogrametria com Drone & LiDAR">Aerofotogrametria com Drone & LiDAR</option>
+                    <option value="Loteamentos & Retificação de Área">Loteamentos & Retificação de Área</option>
+                    <option value="Locação de Equipamentos Topográficos">Locação de Equipamentos Topográficos</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="message" class="block font-mono text-xs uppercase tracking-wider text-slate-300 mb-2">
+                  Detalhes do Projeto, Localização e Área Estimada *
+                </label>
+                <textarea id="message" name="message" rows="4" required placeholder="Informe o município/bairro (ex: Contagem, Betim, BH), área aproximada (m² ou ha) e prazo desejado..."
+                  class="w-full px-4 py-3.5 rounded-xl bg-obsidian/90 border border-white/10 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-brandOrange focus:ring-1 focus:ring-brandOrange transition-all resize-y"></textarea>
+              </div>
+
+              <div id="formFeedback" class="hidden p-4 rounded-xl text-sm font-medium border"></div>
+
+              <button type="submit" id="submitBtn" class="w-full py-4 px-6 rounded-xl bg-brandOrange hover:bg-brandOrangeLight text-white font-extrabold text-sm sm:text-base transition-all shadow-glow-orange flex items-center justify-center gap-2.5 active:scale-[0.99]">
+                <span>Enviar Solicitação de Orçamento</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+              </button>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       9. RODAPÉ (FOOTER) COM LOGO OFICIAL & ÍCONES SOCIAIS FUNCIONAIS
+       ===================================================================== -->
+  <footer class="bg-obsidian border-t border-white/10 py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-10 border-b border-white/10">
+        <!-- Logo Oficial no Rodapé -->
+        <a href="#hd-topografia" class="flex items-center gap-3.5 group">
+          <div class="w-12 h-12 rounded-xl bg-obsidianSurface border border-white/10 group-hover:border-brandOrange/50 flex items-center justify-center transition-colors">
+            <svg class="w-10 h-10" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="50" cy="50" r="26" fill="#FFFFFF" fill-opacity="0.08"/>
+              <path d="M47 17A33 33 0 0 0 17 47L8 50L17 53L25 53A25 25 0 0 1 47 25Z" fill="#F56A00"/>
+              <path d="M53 83A33 33 0 0 0 83 53L92 50L83 47L75 47A25 25 0 0 1 53 75Z" fill="#F56A00"/>
+              <path d="M83 47A33 33 0 0 0 53 17L50 8L47 17L47 25A25 25 0 0 1 75 47Z" fill="#FFFFFF"/>
+              <path d="M17 53A33 33 0 0 0 47 83L50 92L53 83L53 75A25 25 0 0 1 25 53Z" fill="#FFFFFF"/>
+              <text x="50" y="56.5" text-anchor="middle" fill="#FFFFFF" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="20" letter-spacing="-0.5">HD</text>
+            </svg>
+          </div>
+          <div class="flex flex-col leading-none">
+            <span class="font-mono text-lg font-extrabold tracking-[0.14em] text-white uppercase">TOPOGRAFIA</span>
+            <span class="font-mono text-[11px] font-bold tracking-[0.28em] text-brandOrange uppercase mt-1">AGRIMENSURA</span>
+            <span class="font-mono text-[11px] text-slate-400 mt-1.5">Contagem - MG • www.hdtopografia.com.br</span>
+          </div>
+        </a>
+
+        <!-- Ícones Sociais Funcionais: WhatsApp, Instagram, YouTube e E-mail -->
+        <div class="flex flex-wrap items-center gap-3">
+          <!-- WhatsApp -->
+          <a href="https://wa.me/5531987828593" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp HD Topografia (31) 98782-8593" title="WhatsApp: (31) 98782-8593"
+            class="w-11 h-11 rounded-xl bg-obsidianSurface border border-white/10 hover:border-brandOrange hover:bg-brandOrange text-slate-300 hover:text-white flex items-center justify-center transition-all shadow-sm hover:shadow-glow-orange-sm">
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+              <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+            </svg>
+          </a>
+
+          <!-- Instagram -->
+          <a href="https://www.instagram.com/hd_topografia" target="_blank" rel="noopener noreferrer" aria-label="Instagram @hd_topografia" title="Instagram: @hd_topografia"
+            class="w-11 h-11 rounded-xl bg-obsidianSurface border border-white/10 hover:border-brandOrange hover:bg-brandOrange text-slate-300 hover:text-white flex items-center justify-center transition-all shadow-sm hover:shadow-glow-orange-sm">
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+              <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+            </svg>
+          </a>
+
+          <!-- YouTube -->
+          <a href="https://www.youtube.com/results?search_query=HD+Topografia" target="_blank" rel="noopener noreferrer" aria-label="Canal HD Topografia no YouTube" title="Canal HD Topografia no YouTube"
+            class="w-11 h-11 rounded-xl bg-obsidianSurface border border-white/10 hover:border-brandOrange hover:bg-brandOrange text-slate-300 hover:text-white flex items-center justify-center transition-all shadow-sm hover:shadow-glow-orange-sm">
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+              <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+            </svg>
+          </a>
+
+          <!-- E-mail -->
+          <a href="mailto:contato@hdtopografia.com.br" aria-label="Enviar E-mail para contato@hdtopografia.com.br" title="E-mail: contato@hdtopografia.com.br"
+            class="w-11 h-11 rounded-xl bg-obsidianSurface border border-white/10 hover:border-brandOrange hover:bg-brandOrange text-slate-300 hover:text-white flex items-center justify-center transition-all shadow-sm hover:shadow-glow-orange-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Direitos Autorais e Slogan Exatos -->
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+        <p>© 2026 HD Topografia. Todos os direitos reservados.</p>
+        <p class="font-mono text-brandOrangeLight font-semibold">Precisão Milimétrica do Relevo ao Projeto.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       BOTÃO FLUTUANTE WHATSAPP (CANTO INFERIOR DIREITO)
+       ===================================================================== -->
+  
+<a href="https://wa.me/5531987828593?text=Ol%C3%A1%20HD%20Topografia!%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20atendimento." target="_blank" rel="noopener noreferrer"
+    aria-label="Falar no WhatsApp (31) 98782-8593"
+    class="fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full bg-[#25D366] hover:bg-[#128C7E] text-white flex items-center justify-center shadow-lg transition-transform hover:scale-110 active:scale-95">
+    <svg class="w-7 h-7 fill-current" viewBox="0 0 24 24">
+      <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+    </svg>
+</a>
+
+
+
+
+  <!-- =====================================================================
+       MODAL DE MEMORIAL TÉCNICO DE PROJETO
+       ===================================================================== -->
+  <div id="projectModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="glass-hud rounded-3xl max-w-2xl w-full p-6 sm:p-8 border border-brandOrange/40 relative animate-[fadeIn_0.2s_ease]">
+      <button id="closeProjectModal" type="button" class="absolute top-5 right-5 w-10 h-10 rounded-xl bg-white/5 hover:bg-brandOrange text-slate-300 hover:text-white flex items-center justify-center transition-colors" aria-label="Fechar modal">
+        ✕
+      </button>
+      <span id="modalProjCategory" class="font-mono text-xs px-3 py-1 rounded-full bg-brandOrange/20 text-brandOrangeLight border border-brandOrange/40"></span>
+      <h3 id="modalProjTitle" class="text-2xl font-extrabold text-white mt-3"></h3>
+      <p id="modalProjLocation" class="font-mono text-xs text-slate-400 mt-1"></p>
+
+      <div class="mt-5 p-4 rounded-2xl bg-obsidian/90 border border-white/10 space-y-3 text-sm text-slate-300">
+        <p id="modalProjDesc" class="leading-relaxed"></p>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-3 border-t border-white/10 font-mono text-xs">
+          <div>
+            <span class="text-slate-500 block">ÁREA / EXTENSÃO</span>
+            <span id="modalProjArea" class="text-white font-bold"></span>
+          </div>
+          <div>
+            <span class="text-slate-500 block">EQUIPAMENTO</span>
+            <span id="modalProjEquip" class="text-brandOrangeLight font-bold"></span>
+          </div>
+          <div>
+            <span class="text-slate-500 block">REFERENCIAL</span>
+            <span class="text-white font-bold">SIRGAS 2000 / 23S</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex flex-wrap justify-end gap-3">
+        <button id="closeProjectModalBtn" type="button" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm">
+          Fechar
+        </button>
+        <a href="#contato" id="modalProjQuoteLink" class="px-5 py-2.5 rounded-xl bg-brandOrange hover:bg-brandOrangeLight text-white font-bold text-sm shadow-glow-orange-sm">
+          Solicitar Projeto Similar
+        </a>
       </div>
     </div>
   </div>
 
-</footer>
+  <!-- =====================================================================
+       MODAL PLAYER DE VÍDEO DO YOUTUBE + LINK DIRETO EXTERNO
+       ===================================================================== -->
+  <div id="videoModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+    <div class="glass-hud rounded-3xl max-w-4xl w-full p-5 sm:p-7 border border-brandOrange/40 relative">
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <div>
+          <span id="modalVideoCategory" class="font-mono text-[11px] px-2.5 py-0.5 rounded bg-brandOrange/20 text-brandOrangeLight border border-brandOrange/40"></span>
+          <h3 id="modalVideoTitle" class="text-lg sm:text-xl font-extrabold text-white mt-2"></h3>
+        </div>
+        <button id="closeVideoModal" type="button" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-brandOrange text-white flex items-center justify-center shrink-0 transition-colors" aria-label="Fechar vídeo">
+          ✕
+        </button>
+      </div>
 
-<!-- JavaScript para manter o ano de direitos autorais sempre atualizado -->
-<script>
-  document.getElementById('current-year').textContent = new Date().getFullYear();
-</script>
-  
+      <!-- Container 16:9 do Player YouTube -->
+      <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-black border border-white/10">
+        <iframe id="youtubeIframe" class="w-full h-full" src="" title="Player de Vídeo HD Topografia" frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen></iframe>
+      </div>
+
+      <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <p id="modalVideoDesc" class="text-xs sm:text-sm text-slate-300"></p>
+        <a id="modalVideoExternalUrl" href="#" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brandOrange hover:bg-brandOrangeLight text-white font-bold text-xs sm:text-sm shrink-0 shadow-glow-orange-sm transition-all">
+          <span>Abrir Direto no YouTube</span>
+          <span>↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       SCRIPTS: PROJETOS, VÍDEOS, UI, ÂNCORA IP E MOTOR 3D CANVAS DINÂMICO
+       ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+         1. DADOS DOS PROJETOS EXECUTADOS (COM PREVIEW VETORIAL TOPOGRÁFICO)
+         ------------------------------------------------------------------- */
+      const projectsData = [
+        {
+          id: 'proj-1',
+          category: 'Planialtimetria',
+          title: 'Levantamento Planialtimétrico Industrial — CINCO',
+          location: 'Contagem - MG • Distrito Industrial',
+          area: '48.500 m²',
+          equip: 'GNSS RTK + Estação Total 2"',
+          summary: 'Mapeamento cadastral completo com curvas de nível a cada 0,50m, cadastro de redes subterrâneas e MDT para expansão de galpão logístico.',
+          details: 'Levantamento planialtimétrico cadastral executado com implantação de 4 marcos de apoio geodésico rastreados via GNSS RTK e irradiação de mais de 2.400 pontos cotados com Estação Total. Entregue com malha triangular TIN, curvas de nível mestras/intermediárias e cadastro completo de drenagem e edificações.'
+        },
+        {
+          id: 'proj-2',
+          category: 'Batimetria',
+          title: 'Batimetria e Curva niveis - Volume de Reservatório',
+          location: 'Região Metropolitana de Belo Horizonte - MG',
+          area: '84.000 m²',
+          equip: 'Ecobatímetro + GNSS RTK',
+          summary: 'Sondagem subaquática de alta densidade para cálculo de volume útil, assoreamento e modelagem 3D do leito do reservatório.',
+          details: 'Varredura hidrográfica com linhas de sondagem espaçadas a cada 5 metros utilizando ecobatímetro de dupla frequência acoplado a receptor GNSS RTK em modo contínuo. Integração entre o levantamento subaquático e a margem terrestre para geração da curva cota-área-volume.'
+        },
+        {
+          id: 'proj-3',
+          category: 'Infraestrutura & Loteamentos',
+          title: 'Implantação Geométrica e Terraplenagem de Loteamento',
+          location: 'Betim / Contagem - MG',
+          area: '185.000 m² (310 Lotes)',
+          equip: 'Estação Total + Nível Digital',
+          summary: 'Locação de eixos viários, off-sets de terraplenagem, redes de drenagem pluvial e piqueteamento integral de quadras e lotes.',
+          details: 'Acompanhamento topográfico integral desde a abertura de vias, cálculo mensal de cubagem de corte e aterro, nivelamento geométrico de poços de visita (PVs) e demarcação final de 310 lotes residenciais e comerciais com emissão de TRT.'
+        },
+        {
+          id: 'proj-4',
+          category: 'Planialtimetria',
+          title: 'Georreferenciamento INCRA/SIGEF — Fazenda Santa Helena',
+          location: 'Esmeraldas - MG',
+          area: '240,8 Hectares',
+          equip: 'GNSS RTK Base/Rover',
+          summary: 'Certificação completa de imóvel rural no SIGEF/INCRA com implantação de marcos de concreto e retificação de matrícula.',
+          details: 'Levantamento perimetral de propriedade rural com rastreamento estático e RTK, implantação de 38 marcos geodésicos homologados, elaboração de planta georreferenciada, memorial descritivo e certificação aprovada sem pendências no SIGEF.'
+        },
+        {
+          id: 'proj-5',
+          category: 'Infraestrutura & Loteamentos',
+          title: 'Cadastro Técnico de Rede Pluvial e Perfil Longitudinal',
+          location: 'Contagem - MG • Eldorado',
+          area: '6,4 km de Rede',
+          equip: 'Estação Total + Nível Óptico',
+          summary: 'Cadastro de PVs, bocas de lobo, cotas de tampão/fundo e perfis longitudinais para projeto executivo de macrodrenagem.',
+          details: 'Levantamento cadastral de 6.400 metros de vias urbanas com abertura e medição interna de todos os poços de visita, determinação de diâmetros, sentidos de fluxo e declividades reais para readequação hidráulica.'
+        },
+        {
+          id: 'proj-6',
+          category: 'Batimetria',
+          title: 'Monitoramento Batimétrico de Lagoa',
+          location: 'Nova Lima - MG',
+          area: '6.37 Km²',
+          equip: 'Ecobatímetro + Drone RTK',
+          summary: 'Integração batimétrica e aerofotogramétrica para inspeção de taludes, borda livre e capacidade de acumulação.',
+          details: 'Modelo digital híbrido unindo aerofotogrametria com drone para o entorno e ecobatimetria para o espelho d’água, possibilitando análise precisa de assoreamento e segurança operacional da estrutura.'
+        }
+      ];
+
+      const projectsGrid = document.getElementById('projectsGrid');
+
+      function renderProjects(filter = 'all') {
+        const filtered = filter === 'all'
+          ? projectsData
+          : projectsData.filter(p => p.category === filter);
+
+        projectsGrid.innerHTML = filtered.map((proj, idx) => `
+          <article class="spotlight-card rounded-2xl glass-panel border border-white/10 overflow-hidden flex flex-col justify-between">
+            <div>
+              <!-- Preview Topográfico Vetorial Único por Projeto -->
+              <div class="relative h-44 bg-obsidian border-b border-white/10 p-4 flex flex-col justify-between overflow-hidden">
+                <svg class="absolute inset-0 w-full h-full opacity-45" viewBox="0 0 320 160" fill="none">
+                  <path d="M-10 ${35 + idx * 6} C 70 ${10 + idx * 4}, 140 ${75 - idx * 5}, 330 ${30 + idx * 4}" stroke="#F56A00" stroke-width="1.6"/>
+                  <path d="M-10 ${65 + idx * 5} C 90 ${35 + idx * 3}, 180 ${105 - idx * 4}, 330 ${60 + idx * 5}" stroke="#FF7D1A" stroke-width="1.1" stroke-dasharray="4 3"/>
+                  <path d="M-10 ${95 + idx * 4} C 80 ${70 + idx * 4}, 200 ${135 - idx * 3}, 330 ${90 + idx * 4}" stroke="#F56A00" stroke-width="1.4"/>
+                  <path d="M-10 ${125 + idx * 3} C 110 ${105 + idx * 2}, 220 ${155 - idx * 2}, 330 ${120 + idx * 3}" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="1"/>
+                  <circle cx="${95 + idx * 22}" cy="${68 + (idx % 3) * 14}" r="5" stroke="#F56A00" stroke-width="1.5"/>
+                  <circle cx="${95 + idx * 22}" cy="${68 + (idx % 3) * 14}" r="1.5" fill="#FFFFFF"/>
+                </svg>
+                <div class="relative z-10 flex items-center justify-between">
+                  <span class="font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg bg-brandOrange/20 text-brandOrangeLight border border-brandOrange/40">
+                    ${proj.category}
+                  </span>
+                  <span class="font-mono text-[11px] text-slate-300 bg-obsidian/80 px-2 py-0.5 rounded border border-white/10">
+                    ${proj.area}
+                  </span>
+                </div>
+                <div class="relative z-10 font-mono text-[11px] text-slate-400">
+                  📍 ${proj.location}
+                </div>
+              </div>
+
+              <div class="p-6">
+                <h3 class="text-lg font-bold text-white mb-2.5">${proj.title}</h3>
+                <p class="text-sm text-slate-400 leading-relaxed">${proj.summary}</p>
+              </div>
+            </div>
+
+            <div class="px-6 pb-6 pt-3 border-t border-white/5 flex items-center justify-between">
+              <span class="font-mono text-[11px] text-slate-400">${proj.equip}</span>
+              <button type="button" data-open-project="${proj.id}" class="font-mono text-xs font-bold text-brandOrange hover:text-brandOrangeLight transition-colors">
+                Memorial Técnico →
+              </button>
+            </div>
+          </article>
+        `).join('');
+
+        bindSpotlightCards();
+      }
+
+      renderProjects('all');
+
+      document.querySelectorAll('.project-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.project-filter-btn').forEach(b => {
+            b.classList.remove('active', 'bg-brandOrange', 'text-white', 'shadow-glow-orange-sm');
+            b.classList.add('glass-panel', 'text-slate-300');
+          });
+          btn.classList.add('active', 'bg-brandOrange', 'text-white', 'shadow-glow-orange-sm');
+          btn.classList.remove('glass-panel', 'text-slate-300');
+          renderProjects(btn.dataset.projectFilter);
+        });
+      });
+
+      // Modal de Projeto
+      const projectModal = document.getElementById('projectModal');
+      projectsGrid.addEventListener('click', (e) => {
+        const trigger = e.target.closest('[data-open-project]');
+        if (!trigger) return;
+        const proj = projectsData.find(p => p.id === trigger.dataset.openProject);
+        if (!proj) return;
+
+        document.getElementById('modalProjCategory').textContent = proj.category;
+        document.getElementById('modalProjTitle').textContent = proj.title;
+        document.getElementById('modalProjLocation').textContent = `📍 ${proj.location}`;
+        document.getElementById('modalProjDesc').textContent = proj.details;
+        document.getElementById('modalProjArea').textContent = proj.area;
+        document.getElementById('modalProjEquip').textContent = proj.equip;
+
+        projectModal.classList.remove('hidden');
+        projectModal.classList.add('flex');
+      });
+
+      function closeProjectModalFn() {
+        projectModal.classList.add('hidden');
+        projectModal.classList.remove('flex');
+      }
+      document.getElementById('closeProjectModal').addEventListener('click', closeProjectModalFn);
+      document.getElementById('closeProjectModalBtn').addEventListener('click', closeProjectModalFn);
+      document.getElementById('modalProjQuoteLink').addEventListener('click', closeProjectModalFn);
+      projectModal.addEventListener('click', (e) => {
+        if (e.target === projectModal) closeProjectModalFn();
+      });
+
+      /* -------------------------------------------------------------------
+         2. DADOS REAIS DOS 8 VÍDEOS DO CANAL HD TOPOGRAFIA NO YOUTUBE
+         ------------------------------------------------------------------- */
+      const youtubeVideos = [
+        {
+          id: 'V-DZ6aYOWGs',
+          title: 'Linha de Referência Estação Total Sanding',
+          url: 'https://www.youtube.com/watch?v=V-DZ6aYOWGs',
+          duration: '04:52',
+          category: 'Estação Total',
+          desc: 'Passo a passo prático em campo para locação e alinhamento utilizando a função Linha de Referência na Estação Total Sanding.'
+        },
+        {
+          id: 'X9L6Sy8EkZc',
+          title: 'Descarregando Estação Total no AutoCAD Civil 3D',
+          url: 'https://www.youtube.com/watch?v=X9L6Sy8EkZc',
+          duration: '21:26',
+          category: 'CAD & Topograph',
+          desc: 'Fluxo completo de descarregamento de caderneta, importação de pontos cotados e geração de superfície MDT no AutoCAD Civil 3D.'
+        },
+        {
+          id: 'cC01qEYeSAA',
+          title: 'Puxando Coordenadas Estação Total CHC CTS-112R',
+          url: 'https://www.youtube.com/watch?v=cC01qEYeSAA',
+          duration: '04:15',
+          category: 'Estação Total',
+          desc: 'Como configurar estação ocupada, orientação por ré e coleta de coordenadas absolutas na Estação Total CHC CTS-112R.'
+        },
+        {
+          id: 'd_h4a6zKgfc',
+          title: 'Lista Descrição Estação Total CHC CTS-112 R4',
+          url: 'https://www.youtube.com/watch?v=d_h4a6zKgfc',
+          duration: '09:16',
+          category: 'Estação Total',
+          desc: 'Agilize o levantamento cadastral em campo criando e gerenciando a biblioteca de códigos e descrições na CHC CTS-112 R4.'
+        },
+        {
+          id: 'BnjcWTpvf88',
+          title: 'Técnicas de Monitoramento de Estruturas',
+          url: 'https://www.youtube.com/watch?v=BnjcWTpvf88',
+          duration: '10:12',
+          category: 'Monitoramento & Manutenção',
+          desc: 'Metodologia de auscultação topográfica, instalação de alvos refletivos e controle de recalques e deslocamentos estruturais.'
+        },
+        {
+          id: 'Tyq6VQUV4DE',
+          title: 'Como Recuperar as Baterias da sua Estação Total',
+          url: 'https://www.youtube.com/watch?v=Tyq6VQUV4DE',
+          duration: '04:27',
+          category: 'Monitoramento & Manutenção',
+          desc: 'Dicas essenciais de manutenção preventiva, recarga correta e recuperação de autonomia das baterias de campo.'
+        },
+        {
+          id: '0Wly6_ZlOGg',
+          title: 'Levantamento por Coordenadas "Iniciantes" Leica TS09',
+          url: 'https://www.youtube.com/watch?v=0Wly6_ZlOGg',
+          duration: '06:33',
+          category: 'Estação Total',
+          desc: 'Guia objetivo para configuração de obra, estacionamento e irradiação de pontos por coordenadas na Estação Total Leica TS09.'
+        },
+        {
+          id: 'fw40EgrPGLc',
+          title: 'Importando Coordenadas AutoCAD para Planilha Topograph',
+          url: 'https://www.youtube.com/watch?v=fw40EgrPGLc',
+          duration: '02:31',
+          category: 'CAD & Topograph',
+          desc: 'Extração rápida de coordenadas UTM do desenho no AutoCAD e formatação pronta para planilha de cálculo no Topograph.'
+        }
+      ];
+
+      const videosGrid = document.getElementById('videosGrid');
+
+      function renderVideos(filter = 'all') {
+        const filtered = filter === 'all'
+          ? youtubeVideos
+          : youtubeVideos.filter(v => v.category === filter);
+
+        videosGrid.innerHTML = filtered.map(video => `
+          <article class="spotlight-card rounded-2xl glass-panel border border-white/10 overflow-hidden flex flex-col justify-between group">
+            <div>
+              <!-- Thumbnail Real do YouTube com Botão Play para Modal -->
+              <div class="relative aspect-video bg-obsidian overflow-hidden border-b border-white/10">
+                <img
+                  src="https://i.ytimg.com/vi/${video.id}/hqdefault.jpg"
+                  alt="${video.title} - HD Topografia"
+                  loading="lazy"
+                  onerror="this.onerror=null;this.src='https://placehold.co/640x360/0D1117/F56A00?text=HD+Topografia';"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/25 to-transparent"></div>
+
+                <!-- Botão Play Central (Abre Modal Embutido) -->
+                <button type="button" data-play-video="${video.id}" aria-label="Reproduzir ${video.title}"
+                  class="absolute inset-0 flex items-center justify-center focus:outline-none">
+                  <span class="w-12 h-12 rounded-full bg-brandOrange/95 group-hover:bg-brandOrange text-white flex items-center justify-center shadow-glow-orange group-hover:scale-110 transition-all">
+                    <svg class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M8 5v14l11-7z"/>
+                    </svg>
+                  </span>
+                </button>
+
+                <!-- Tag de Categoria & Duração -->
+                <span class="absolute top-2.5 left-2.5 font-mono text-[10px] font-bold px-2.5 py-0.5 rounded bg-obsidian/85 text-brandOrangeLight border border-brandOrange/40 backdrop-blur-md">
+                  ${video.category}
+                </span>
+                <span class="absolute bottom-2.5 right-2.5 font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-black/85 text-white border border-white/15">
+                  ${video.duration}
+                </span>
+              </div>
+
+              <!-- Título e Descrição Técnica -->
+              <div class="p-5">
+                <h3 class="text-base font-bold text-white leading-snug group-hover:text-brandOrangeLight transition-colors line-clamp-2">
+                  <a href="${video.url}" target="_blank" rel="noopener noreferrer">${video.title}</a>
+                </h3>
+                <p class="text-xs text-slate-400 leading-relaxed mt-2.5 line-clamp-3">
+                  ${video.desc}
+                </p>
+              </div>
+            </div>
+
+            <!-- Rodapé do Card: Player Interno + Link Direto para o YouTube -->
+            <div class="px-5 pb-5 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+              <button type="button" data-play-video="${video.id}"
+                class="font-mono text-xs font-semibold text-slate-300 hover:text-white transition-colors">
+                ▶ Player Aqui
+              </button>
+
+              <a href="${video.url}" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brandOrange/15 hover:bg-brandOrange text-brandOrangeLight hover:text-white border border-brandOrange/40 font-mono text-xs font-bold transition-all">
+                <span>Assistir no YouTube</span>
+                <span>↗</span>
+              </a>
+            </div>
+          </article>
+        `).join('');
+
+        bindSpotlightCards();
+      }
+
+      renderVideos('all');
+
+      // Filtro de Vídeos
+      document.querySelectorAll('.video-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.video-filter-btn').forEach(b => {
+            b.classList.remove('active', 'bg-brandOrange', 'text-white', 'shadow-glow-orange-sm');
+            b.classList.add('glass-panel', 'text-slate-300');
+          });
+          btn.classList.add('active', 'bg-brandOrange', 'text-white', 'shadow-glow-orange-sm');
+          btn.classList.remove('glass-panel', 'text-slate-300');
+          renderVideos(btn.dataset.videoFilter);
+        });
+      });
+
+      // Modal Player do YouTube
+      const videoModal = document.getElementById('videoModal');
+      const youtubeIframe = document.getElementById('youtubeIframe');
+
+      videosGrid.addEventListener('click', (e) => {
+        const trigger = e.target.closest('[data-play-video]');
+        if (!trigger) return;
+        const vid = youtubeVideos.find(v => v.id === trigger.dataset.playVideo);
+        if (!vid) return;
+
+        document.getElementById('modalVideoCategory').textContent = `${vid.category} • ${vid.duration}`;
+        document.getElementById('modalVideoTitle').textContent = vid.title;
+        document.getElementById('modalVideoDesc').textContent = vid.desc;
+        document.getElementById('modalVideoExternalUrl').href = vid.url;
+        youtubeIframe.src = `https://www.youtube.com/embed/${vid.id}?autoplay=1&rel=0`;
+
+        videoModal.classList.remove('hidden');
+        videoModal.classList.add('flex');
+      });
+
+      function closeVideoModalFn() {
+        youtubeIframe.src = '';
+        videoModal.classList.add('hidden');
+        videoModal.classList.remove('flex');
+      }
+      document.getElementById('closeVideoModal').addEventListener('click', closeVideoModalFn);
+      videoModal.addEventListener('click', (e) => {
+        if (e.target === videoModal) closeVideoModalFn();
+      });
+
+      // Fecha modais com tecla ESC
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeProjectModalFn();
+          closeVideoModalFn();
+        }
+      });
+
+      /* -------------------------------------------------------------------
+         3. NAVEGAÇÃO MOBILE, SCROLL-SPY & MICROINTERAÇÕES
+         ------------------------------------------------------------------- */
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+      const menuIconOpen = document.getElementById('menuIconOpen');
+      const menuIconClose = document.getElementById('menuIconClose');
+
+      mobileMenuBtn.addEventListener('click', () => {
+        const isHidden = mobileMenu.classList.contains('hidden');
+        mobileMenu.classList.toggle('hidden', !isHidden);
+        menuIconOpen.classList.toggle('hidden', isHidden);
+        menuIconClose.classList.toggle('hidden', !isHidden);
+      });
+
+      document.querySelectorAll('.mobile-nav-link').forEach(link => {
+        link.addEventListener('click', () => {
+          mobileMenu.classList.add('hidden');
+          menuIconOpen.classList.remove('hidden');
+          menuIconClose.classList.add('hidden');
+        });
+      });
+
+      // Scroll-Spy ativo para os 6 links do menu
+      const sections = document.querySelectorAll('section[id]');
+      const navLinks = document.querySelectorAll('.nav-link');
+
+      window.addEventListener('scroll', () => {
+        const scrollPos = window.scrollY + 140;
+        sections.forEach(sec => {
+          const top = sec.offsetTop;
+          const height = sec.offsetHeight;
+          const id = sec.getAttribute('id');
+          if (scrollPos >= top && scrollPos < top + height) {
+            navLinks.forEach(link => {
+              link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+            });
+          }
+        });
+      }, { passive: true });
+
+      // Efeito Spotlight Laranja dinâmico nos cards
+      function bindSpotlightCards() {
+        document.querySelectorAll('.spotlight-card').forEach(card => {
+          if (card.dataset.spotlightBound) return;
+          card.dataset.spotlightBound = 'true';
+          card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+            card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+          });
+        });
+      }
+      bindSpotlightCards();
+
+      // Animação Reveal & Contadores no Scroll
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            const counter = entry.target.querySelector('.counter');
+            if (counter && !counter.dataset.animated) {
+              counter.dataset.animated = 'true';
+              animateCounter(counter);
+            }
+          }
+        });
+      }, { threshold: 0.12 });
+
+      document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+      function animateCounter(el) {
+        const target = parseInt(el.dataset.target, 10);
+        const prefix = el.dataset.prefix || '';
+        const suffix = el.dataset.suffix || '';
+        const duration = 1350;
+        const startTime = performance.now();
+
+        function update(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(elapsed / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const current = Math.round(eased * target);
+          el.textContent = `${prefix}${current}${suffix}`;
+          if (progress < 1) requestAnimationFrame(update);
+          else el.textContent = `${prefix}${target}${suffix}`;
+        }
+        requestAnimationFrame(update);
+      }
+
+      /* -------------------------------------------------------------------
+         4. FORMULÁRIO DE CONTATO (FORMSPREE)
+         ------------------------------------------------------------------- */
+      const quoteForm = document.getElementById('quoteForm');
+      const formFeedback = document.getElementById('formFeedback');
+      const submitBtn = document.getElementById('submitBtn');
+
+      quoteForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const actionUrl = quoteForm.getAttribute('action');
+        const formData = new FormData(quoteForm);
+
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-70');
+
+        if (actionUrl.includes('SEU_ID_FORMSPREE')) {
+          setTimeout(() => {
+            showFeedback(
+              'success',
+              'Solicitação registrada! Para envio direto por e-mail no GitHub Pages, substitua SEU_ID_FORMSPREE no HTML pelo seu link Formspree ou clique no botão WhatsApp (31) 98782-8593.'
+            );
+            quoteForm.reset();
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-70');
+          }, 450);
+          return;
+        }
+
+        try {
+          const response = await fetch(actionUrl, {
+            method: 'POST',
+            body: formData,
+            headers: { 'Accept': 'application/json' }
+          });
+
+          if (response.ok) {
+            showFeedback('success', 'Proposta solicitada com sucesso! Nossa equipe em Contagem - MG retornará em breve.');
+            quoteForm.reset();
+          } else {
+            showFeedback('error', 'Não foi possível enviar pelo formulário. Por favor, fale conosco pelo WhatsApp (31) 98782-8593.');
+          }
+        } catch (err) {
+          showFeedback('error', 'Erro de conexão. Utilize o botão WhatsApp (31) 98782-8593 para atendimento imediato.');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('opacity-70');
+        }
+      });
+
+      function showFeedback(type, message) {
+        formFeedback.classList.remove(
+          'hidden',
+          'bg-brandOrange/15', 'border-brandOrange/40', 'text-orange-200',
+          'bg-red-500/15', 'border-red-400/40', 'text-red-200'
+        );
+        if (type === 'success') {
+          formFeedback.classList.add('bg-brandOrange/15', 'border-brandOrange/40', 'text-orange-200');
+        } else {
+          formFeedback.classList.add('bg-red-500/15', 'border-red-400/40', 'text-red-200');
+        }
+        formFeedback.textContent = message;
+      }
+
+      /* -------------------------------------------------------------------
+         5. ÂNCORA GEOGRÁFICA POR IP (CONSULTA ÚNICA -> BASE UTM DO TERRENO)
+         ------------------------------------------------------------------- */
+      const MAPA_UF = {
+        'acre': 'AC', 'alagoas': 'AL', 'amapa': 'AP', 'amazonas': 'AM',
+        'bahia': 'BA', 'ceara': 'CE', 'distrito federal': 'DF',
+        'federal district': 'DF', 'espirito santo': 'ES', 'goias': 'GO',
+        'maranhao': 'MA', 'mato grosso': 'MT', 'mato grosso do sul': 'MS',
+        'minas gerais': 'MG', 'para': 'PA', 'paraiba': 'PB', 'parana': 'PR',
+        'pernambuco': 'PE', 'piaui': 'PI', 'rio de janeiro': 'RJ',
+        'rio grande do norte': 'RN', 'rio grande do sul': 'RS',
+        'rondonia': 'RO', 'roraima': 'RR', 'santa catarina': 'SC',
+        'sao paulo': 'SP', 'sergipe': 'SE', 'tocantins': 'TO'
+      };
+
+      const hudZoneBadge = document.getElementById('hudZoneBadge');
+      const hudEast = document.getElementById('hudEast');
+      const hudNorth = document.getElementById('hudNorth');
+      const hudElevation = document.getElementById('hudElevation');
+      const hudZLabel = document.getElementById('hudZLabel');
+      const hudSlope = document.getElementById('hudSlope');
+      const hudLocation = document.getElementById('hudLocation');
+      const hudModeLabel = document.getElementById('hudModeLabel');
+
+      // Estado central usado pelo motor 3D para deslocar E, N e Z dinamicamente
+      const geoState = {
+        baseEast: 601447.0,
+        baseNorth: 7802262.0,
+        baseElevation: 892.0,
+        isRmbhRef: true,
+        zone: 23,
+        hemi: 'S',
+        city: 'Contagem',
+        region: 'MG',
+        isIp: false
+      };
+
+      let currentMode = 'mdt'; // 'mdt' | 'lidar' | 'bathymetry'
+
+      function abreviarRegiao(region, countryCode) {
+        if (!region) return countryCode || '';
+        const chave = region
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/^state of\s+/, '')
+          .trim();
+
+        if (MAPA_UF[chave]) return MAPA_UF[chave];
+        if (region.length <= 4) return region.toUpperCase();
+        return countryCode || region;
+      }
+
+      function latLonParaUTM(latDeg, lonDeg) {
+        const a = 6378137.0; // Semi-eixo maior WGS84 / SIRGAS 2000
+        const f = 1 / 298.257223563;
+        const k0 = 0.9996;
+        const e2 = f * (2 - f);
+        const e4 = e2 * e2;
+        const e6 = e4 * e2;
+        const ep2 = e2 / (1 - e2);
+
+        const zone = Math.floor((lonDeg + 180) / 6) + 1;
+        const hemi = latDeg >= 0 ? 'N' : 'S';
+
+        const lat = (latDeg * Math.PI) / 180;
+        const lon = (lonDeg * Math.PI) / 180;
+        const lonOrigin = (((zone - 1) * 6 - 180 + 3) * Math.PI) / 180;
+
+        const sinLat = Math.sin(lat);
+        const cosLat = Math.cos(lat);
+        const tanLat = Math.tan(lat);
+
+        const N = a / Math.sqrt(1 - e2 * sinLat * sinLat);
+        const T = tanLat * tanLat;
+        const C = ep2 * cosLat * cosLat;
+        const A = cosLat * (lon - lonOrigin);
+
+        const M =
+          a *
+          ((1 - e2 / 4 - (3 * e4) / 64 - (5 * e6) / 256) * lat -
+            ((3 * e2) / 8 + (3 * e4) / 32 + (45 * e6) / 1024) * Math.sin(2 * lat) +
+            ((15 * e4) / 256 + (45 * e6) / 1024) * Math.sin(4 * lat) -
+            ((35 * e6) / 3072) * Math.sin(6 * lat));
+
+        const easting =
+          k0 * N *
+            (A +
+              ((1 - T + C) * Math.pow(A, 3)) / 6 +
+              ((5 - 18 * T + T * T + 72 * C - 58 * ep2) * Math.pow(A, 5)) / 120) +
+          500000.0;
+
+        let northing =
+          k0 *
+          (M +
+            N * tanLat *
+              ((A * A) / 2 +
+                ((5 - T + 9 * C + 4 * C * C) * Math.pow(A, 4)) / 24 +
+                ((61 - 58 * T + T * T + 600 * C - 330 * ep2) * Math.pow(A, 6)) / 720));
+
+        if (latDeg < 0) northing += 10000000.0;
+
+        return { easting, northing, zone, hemi };
+      }
+
+      function atualizarLabelsModo() {
+        if (hudModeLabel) {
+          if (currentMode === 'mdt') {
+            hudModeLabel.textContent = 'MODO: CURVAS DE NÍVEL 3D';
+          } else if (currentMode === 'lidar') {
+            hudModeLabel.textContent = 'MODO: NUVEM LIDAR';
+          } else {
+            hudModeLabel.textContent = 'MODO: BATIMETRIA';
+          }
+        }
+
+        if (hudZLabel) {
+          if (currentMode === 'bathymetry') {
+            hudZLabel.textContent = 'Profundidade / Cota Fundo';
+          } else if (currentMode === 'lidar') {
+            hudZLabel.textContent = geoState.isRmbhRef ? 'Elevação LiDAR (Z)' : 'Cota LiDAR Modelo (Z)';
+          } else {
+            hudZLabel.textContent = geoState.isRmbhRef ? 'Cota Ortométrica (Z)' : 'Cota do Modelo (Z)';
+          }
+        }
+      }
+
+      function definirBaseGeo(dados) {
+        const utm = latLonParaUTM(dados.lat, dados.lon);
+        const pertoDeContagem =
+          Math.abs(dados.lat - (-19.873)) < 0.5 &&
+          Math.abs(dados.lon - (-44.031)) < 0.5;
+
+        geoState.baseEast = utm.easting;
+        geoState.baseNorth = utm.northing;
+        geoState.isRmbhRef = pertoDeContagem;
+        // Mantém 892 m na região de Contagem/RMBH e datum local 100 m nas demais regiões
+        geoState.baseElevation = pertoDeContagem ? 892.0 : 100.0;
+        geoState.zone = utm.zone;
+        geoState.hemi = utm.hemi;
+        geoState.city = dados.city;
+        geoState.region = dados.region;
+        geoState.isIp = dados.isIp;
+
+        if (hudZoneBadge) {
+          hudZoneBadge.textContent = `${dados.isIp ? '' : 'BASE'} • FUSO ${utm.zone}${utm.hemi}`;
+        }
+        if (hudLocation) {
+          hudLocation.textContent = dados.region ? `${dados.city} - ${dados.region}` : dados.city;
+        }
+        atualizarLabelsModo();
+      }
+
+      async function inicializarBasePorIP() {
+        const fallback = {
+          lat: -19.873,
+          lon: -44.031,
+          city: 'Contagem',
+          region: 'MG',
+          isIp: false
+        };
+
+        // Inicia imediatamente com a base de Contagem sem travar o canvas
+        definirBaseGeo(fallback);
+
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 4000);
+
+        try {
+          const res = await fetch('https://get.geojs.io/v1/ip/geo.json', {
+            signal: controller.signal
+          });
+
+          if (res.ok) {
+            const geo = await res.json();
+            const lat = parseFloat(geo.latitude);
+            const lon = parseFloat(geo.longitude);
+
+            if (Number.isFinite(lat) && Number.isFinite(lon)) {
+              definirBaseGeo({
+                lat,
+                lon,
+                city: geo.city || 'Sua região',
+                region: abreviarRegiao(geo.region, geo.country_code),
+                isIp: true
+              });
+            }
+          }
+        } catch (err) {
+          // VPN, AdBlock ou timeout: segue com a base de Contagem
+        } finally {
+          clearTimeout(timeout);
+        }
+      }
+
+      inicializarBasePorIP();
+
+      /* -------------------------------------------------------------------
+         6. MOTOR GRÁFICO 3D TOPOGRÁFICO EM TEMPO REAL (HTML5 CANVAS 60FPS)
+            Identidade Laranja #F56A00 / #FF7D1A sobre Obsidiana #07090D
+         ------------------------------------------------------------------- */
+      const canvas = document.getElementById('topoCanvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+      let time = 0;
+
+      const pointer = {
+        x: 0,
+        y: 0,
+        active: false
+      };
+
+      const COLS = 44;
+      const ROWS = 34;
+      const SPAN_EAST_METERS = 680.0;
+      const SPAN_NORTH_METERS = 540.0;
+
+      const gridPoints = new Array(ROWS);
+      for (let r = 0; r < ROWS; r++) {
+        gridPoints[r] = new Array(COLS);
+      }
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        width = rect.width;
+        height = rect.height;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (!pointer.active) {
+          pointer.x = width * 0.62;
+          pointer.y = height * 0.48;
+        }
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // Alternador de Modo 3D
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.mode-btn').forEach(b => {
+            b.classList.remove('active', 'bg-brandOrange', 'text-white', 'shadow-glow-orange-sm');
+            b.classList.add('text-slate-300');
+          });
+          btn.classList.add('active', 'bg-brandOrange', 'text-white', 'shadow-glow-orange-sm');
+          btn.classList.remove('text-slate-300');
+
+          currentMode = btn.dataset.mode;
+          atualizarLabelsModo();
+        });
+      });
+
+      function updatePointerPosition(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        pointer.x = clientX - rect.left;
+        pointer.y = clientY - rect.top;
+        pointer.active = true;
+      }
+
+      const heroSection = document.getElementById('hd-topografia');
+      heroSection.addEventListener('mousemove', (e) => {
+        updatePointerPosition(e.clientX, e.clientY);
+      }, { passive: true });
+
+      heroSection.addEventListener('touchmove', (e) => {
+        if (e.touches.length > 0) {
+          updatePointerPosition(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      heroSection.addEventListener('touchstart', (e) => {
+        if (e.touches.length > 0) {
+          updatePointerPosition(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      function sampleTerrainHeight(u, v, t) {
+        const nx = u * 4.2;
+        const ny = v * 3.6;
+
+        const ridge1 = Math.sin(nx * 1.15 + t * 0.42) * Math.cos(ny * 1.1 - t * 0.3);
+        const ridge2 = Math.sin((nx + ny) * 1.6 - t * 0.24) * 0.55;
+        const valley = Math.cos(nx * 2.4 - ny * 1.8 + t * 0.18) * 0.28;
+
+        const dx = u - 0.52;
+        const dy = v - 0.48;
+        const gaussianHill = Math.exp(-(dx * dx * 6.5 + dy * dy * 6.5)) * 1.15;
+
+        let h = ridge1 * 0.65 + ridge2 + valley + gaussianHill;
+
+        if (currentMode === 'bathymetry') {
+          h = -Math.abs(h) * 0.85 - gaussianHill * 0.7;
+        }
+        return h;
+      }
+
+      function projectPoint(u, v, h) {
+        const centerX = width >= 1024 ? width * 0.63 : width * 0.52;
+        const centerY = height * 0.56;
+
+        const spanX = Math.max(width * 0.92, 680);
+        const spanY = Math.max(height * 0.72, 460);
+
+        const lx = (u - 0.5) * spanX;
+        const ly = (v - 0.5) * spanY;
+
+        const angle = -0.36;
+        const cosA = Math.cos(angle);
+        const sinA = Math.sin(angle);
+
+        const rx = lx * cosA - ly * sinA;
+        const ry = lx * sinA + ly * cosA;
+
+        const depthNorm = (ry / spanY) + 0.5;
+        const perspective = 0.76 + depthNorm * 0.42;
+
+        const elevationScale = Math.min(width, height) * 0.11;
+        const screenX = centerX + rx * perspective;
+        const screenY = centerY + ry * 0.52 * perspective - h * elevationScale * perspective;
+
+        return { x: screenX, y: screenY, perspective };
+      }
+
+      function formatBR(num, decimals = 2) {
+        return num.toLocaleString('pt-BR', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+      }
+
+      function render(now) {
+        time = now * 0.001;
+
+        ctx.fillStyle = '#07090D';
+        ctx.fillRect(0, 0, width, height);
+
+        const bgGrad = ctx.createRadialGradient(
+          width * 0.65, height * 0.45, 20,
+          width * 0.65, height * 0.45, Math.max(width, height) * 0.75
+        );
+        bgGrad.addColorStop(0, 'rgba(245, 106, 0, 0.14)');
+        bgGrad.addColorStop(0.55, 'rgba(255, 125, 26, 0.04)');
+        bgGrad.addColorStop(1, 'rgba(7, 9, 13, 0)');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        let closestDistSq = Infinity;
+        let hoveredNode = null;
+
+        const effectiveX = pointer.active ? pointer.x : width * (0.60 + Math.sin(time * 0.5) * 0.12);
+        const effectiveY = pointer.active ? pointer.y : height * (0.48 + Math.cos(time * 0.4) * 0.08);
+
+        for (let r = 0; r < ROWS; r++) {
+          const v = r / (ROWS - 1);
+          for (let c = 0; c < COLS; c++) {
+            const u = c / (COLS - 1);
+            const baseH = sampleTerrainHeight(u, v, time);
+            const proj = projectPoint(u, v, baseH);
+
+            const dx = proj.x - effectiveX;
+            const dy = proj.y - effectiveY;
+            const distSq = dx * dx + dy * dy;
+
+            if (distSq < closestDistSq) {
+              closestDistSq = distSq;
+              hoveredNode = { u, v, h: baseH, x: proj.x, y: proj.y, r, c };
+            }
+
+            gridPoints[r][c] = {
+              u,
+              v,
+              h: baseH,
+              x: proj.x,
+              y: proj.y,
+              perspective: proj.perspective,
+              dist: Math.sqrt(distSq)
+            };
+          }
+        }
+
+        const scanRadius = Math.min(width, height) * 0.22;
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const pt = gridPoints[r][c];
+            if (pt.dist < scanRadius) {
+              const influence = Math.pow(1 - pt.dist / scanRadius, 2);
+              pt.h += influence * 0.16;
+              const updatedProj = projectPoint(pt.u, pt.v, pt.h);
+              pt.x = updatedProj.x;
+              pt.y = updatedProj.y;
+            }
+          }
+        }
+
+        if (currentMode === 'mdt') {
+          drawWireframeMesh(scanRadius, 0.13);
+          drawContourLines(scanRadius);
+          drawSurveyVertices(scanRadius);
+        } else if (currentMode === 'lidar') {
+          drawWireframeMesh(scanRadius, 0.05);
+          drawLidarPointCloud(scanRadius);
+        } else if (currentMode === 'bathymetry') {
+          drawWaterSurfacePlane();
+          drawWireframeMesh(scanRadius, 0.14);
+          drawContourLines(scanRadius, true);
+          drawSurveyVertices(scanRadius);
+        }
+
+        if (hoveredNode) {
+          drawTopographicReticle(hoveredNode, scanRadius);
+          updateLiveHUD(hoveredNode);
+        }
+
+        requestAnimationFrame(render);
+      }
+
+      function drawWireframeMesh(scanRadius, baseAlpha) {
+        ctx.lineWidth = 0.85;
+
+        for (let r = 0; r < ROWS - 1; r++) {
+          for (let c = 0; c < COLS - 1; c++) {
+            const p1 = gridPoints[r][c];
+            const p2 = gridPoints[r][c + 1];
+            const p3 = gridPoints[r + 1][c];
+
+            const minDist = Math.min(p1.dist, p2.dist, p3.dist);
+            const boost = minDist < scanRadius ? (1 - minDist / scanRadius) * 0.45 : 0;
+            const alpha = Math.min(baseAlpha + boost, 0.65);
+
+            ctx.strokeStyle = `rgba(245, 106, 0, ${alpha})`;
+
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p3.x, p3.y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      function drawWaterSurfacePlane() {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+        ctx.setLineDash([6, 6]);
+        ctx.lineWidth = 1;
+
+        for (let r = 0; r < ROWS; r += 4) {
+          ctx.beginPath();
+          for (let c = 0; c < COLS; c++) {
+            const u = c / (COLS - 1);
+            const v = r / (ROWS - 1);
+            const wp = projectPoint(u, v, 0.15);
+            if (c === 0) ctx.moveTo(wp.x, wp.y);
+            else ctx.lineTo(wp.x, wp.y);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawContourLines(scanRadius, isBathymetry = false) {
+        const levels = [
+          { val: -1.2, master: true },
+          { val: -0.9, master: false },
+          { val: -0.6, master: false },
+          { val: -0.3, master: true },
+          { val: 0.0,  master: false },
+          { val: 0.3,  master: false },
+          { val: 0.6,  master: true },
+          { val: 0.9,  master: false },
+          { val: 1.2,  master: false },
+          { val: 1.5,  master: true }
+        ];
+
+        levels.forEach(level => {
+          ctx.beginPath();
+          if (isBathymetry) {
+            ctx.strokeStyle = level.master ? 'rgba(245, 106, 0, 0.95)' : 'rgba(255, 255, 255, 0.42)';
+          } else {
+            ctx.strokeStyle = level.master ? 'rgba(245, 106, 0, 0.95)' : 'rgba(255, 160, 64, 0.48)';
+          }
+          ctx.lineWidth = level.master ? 1.9 : 1.05;
+
+          const thresh = level.val;
+
+          for (let r = 0; r < ROWS - 1; r++) {
+            for (let c = 0; c < COLS - 1; c++) {
+              const p0 = gridPoints[r][c];
+              const p1 = gridPoints[r][c + 1];
+              const p2 = gridPoints[r + 1][c + 1];
+              const p3 = gridPoints[r + 1][c];
+
+              const b0 = p0.h >= thresh ? 1 : 0;
+              const b1 = p1.h >= thresh ? 2 : 0;
+              const b2 = p2.h >= thresh ? 4 : 0;
+              const b3 = p3.h >= thresh ? 8 : 0;
+              const state = b0 | b1 | b2 | b3;
+
+              if (state === 0 || state === 15) continue;
+
+              const interp = (a, b) => {
+                const denom = b.h - a.h;
+                const t = Math.abs(denom) < 1e-5 ? 0.5 : (thresh - a.h) / denom;
+                return {
+                  x: a.x + (b.x - a.x) * t,
+                  y: a.y + (b.y - a.y) * t
+                };
+              };
+
+              const top = interp(p0, p1);
+              const right = interp(p1, p2);
+              const bottom = interp(p3, p2);
+              const left = interp(p0, p3);
+
+              switch (state) {
+                case 1: case 14:
+                  ctx.moveTo(left.x, left.y); ctx.lineTo(top.x, top.y); break;
+                case 2: case 13:
+                  ctx.moveTo(top.x, top.y); ctx.lineTo(right.x, right.y); break;
+                case 3: case 12:
+                  ctx.moveTo(left.x, left.y); ctx.lineTo(right.x, right.y); break;
+                case 4: case 11:
+                  ctx.moveTo(right.x, right.y); ctx.lineTo(bottom.x, bottom.y); break;
+                case 5:
+                  ctx.moveTo(left.x, left.y); ctx.lineTo(top.x, top.y);
+                  ctx.moveTo(right.x, right.y); ctx.lineTo(bottom.x, bottom.y); break;
+                case 6: case 9:
+                  ctx.moveTo(top.x, top.y); ctx.lineTo(bottom.x, bottom.y); break;
+                case 7: case 8:
+                  ctx.moveTo(left.x, left.y); ctx.lineTo(bottom.x, bottom.y); break;
+                case 10:
+                  ctx.moveTo(top.x, top.y); ctx.lineTo(right.x, right.y);
+                  ctx.moveTo(left.x, left.y); ctx.lineTo(bottom.x, bottom.y); break;
+              }
+            }
+          }
+          ctx.stroke();
+        });
+      }
+
+      function drawSurveyVertices(scanRadius) {
+        for (let r = 0; r < ROWS; r += 2) {
+          for (let c = 0; c < COLS; c += 2) {
+            const pt = gridPoints[r][c];
+            if (pt.dist < scanRadius) {
+              const intensity = 1 - pt.dist / scanRadius;
+              ctx.fillStyle = pt.h > 0.7
+                ? `rgba(255, 255, 255, ${0.35 + intensity * 0.65})`
+                : `rgba(245, 106, 0, ${0.35 + intensity * 0.65})`;
+
+              ctx.beginPath();
+              ctx.arc(pt.x, pt.y, 1.4 + intensity * 2.2, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+      }
+
+      function drawLidarPointCloud(scanRadius) {
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const pt = gridPoints[r][c];
+            const inBeam = pt.dist < scanRadius;
+            const beamBoost = inBeam ? (1 - pt.dist / scanRadius) : 0;
+
+            if (pt.h > 0.85) {
+              ctx.fillStyle = `rgba(255, 255, 255, ${0.55 + beamBoost * 0.45})`;
+            } else if (pt.h > 0.1) {
+              ctx.fillStyle = `rgba(245, 106, 0, ${0.50 + beamBoost * 0.50})`;
+            } else {
+              ctx.fillStyle = `rgba(255, 125, 26, ${0.38 + beamBoost * 0.55})`;
+            }
+
+            const radius = (1.3 + beamBoost * 2.4) * pt.perspective;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      function drawTopographicReticle(node, scanRadius) {
+        const beamGrad = ctx.createRadialGradient(node.x, node.y, 2, node.x, node.y, scanRadius * 0.85);
+        beamGrad.addColorStop(0, 'rgba(245, 106, 0, 0.26)');
+        beamGrad.addColorStop(0.5, 'rgba(255, 125, 26, 0.08)');
+        beamGrad.addColorStop(1, 'rgba(245, 106, 0, 0)');
+        ctx.fillStyle = beamGrad;
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, scanRadius * 0.85, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Bastão RTK vertical
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(node.x, node.y);
+        ctx.lineTo(node.x, node.y - 38);
+        ctx.stroke();
+        ctx.restore();
+
+        // Mira circular laranja
+        ctx.strokeStyle = '#F56A00';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, 12, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Crosshair
+        ctx.beginPath();
+        ctx.moveTo(node.x - 19, node.y);
+        ctx.lineTo(node.x - 7, node.y);
+        ctx.moveTo(node.x + 7, node.y);
+        ctx.lineTo(node.x + 19, node.y);
+        ctx.moveTo(node.x, node.y - 19);
+        ctx.lineTo(node.x, node.y - 7);
+        ctx.moveTo(node.x, node.y + 7);
+        ctx.lineTo(node.x, node.y + 19);
+        ctx.stroke();
+
+        // Centro branco
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Leitura da Cota Z ou Profundidade ao lado do retículo
+        const zMeters = computeAltitudeMeters(node.h);
+        const labelZ = currentMode === 'bathymetry'
+          ? `Prof: ${formatBR(zMeters)}m`
+          : `Z: ${formatBR(zMeters)}m`;
+
+        ctx.font = '700 11px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#FF7D1A';
+        ctx.fillText(labelZ, node.x + 16, node.y - 12);
+      }
+
+      function computeAltitudeMeters(h) {
+        if (currentMode === 'bathymetry') {
+          return -Math.abs(h * 7.2 + 2.5);
+        }
+        return geoState.baseElevation + h * 26.5;
+      }
+
+      function updateLiveHUD(node) {
+        // Desloca livremente ao redor da coordenada inicial obtida por IP (±340 m em E, ±270 m em N)
+        const eastCoord = geoState.baseEast + (node.u - 0.5) * SPAN_EAST_METERS;
+        const northCoord = geoState.baseNorth + (0.5 - node.v) * SPAN_NORTH_METERS;
+        const elevationZ = computeAltitudeMeters(node.h);
+
+        const cNeighbor = node.c < COLS - 1 ? node.c + 1 : node.c - 1;
+        const zScale = currentMode === 'bathymetry' ? 7.2 : 26.5;
+        const dh = Math.abs(gridPoints[node.r][cNeighbor].h - node.h) * zScale;
+        const dxMeters = SPAN_EAST_METERS / COLS;
+        const slopePercent = Math.min((dh / dxMeters) * 100, 48.5);
+
+        if (hudEast) hudEast.textContent = `${formatBR(eastCoord)} m`;
+        if (hudNorth) hudNorth.textContent = `${formatBR(northCoord)} m`;
+        if (hudElevation) hudElevation.textContent = `${formatBR(elevationZ)} m`;
+        if (hudSlope) hudSlope.textContent = `${formatBR(slopePercent, 1)}%`;
+      }
+
+      window.addEventListener('load', () => {
+        resizeCanvas();
+        requestAnimationFrame(render);
+      });
+    })();
+  </script>
 </body>
 </html>
